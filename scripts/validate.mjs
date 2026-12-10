@@ -8,6 +8,7 @@ const js=await readFile(path.join(root,'data.js'),'utf8');
 const context={window:{}};vm.runInNewContext(js,context);const data=context.window.VTA_DATA;
 const urls=new Set([...html.matchAll(/(?:src|poster|href)="(assets\/[^"]+)"/g)].map(m=>m[1]));
 for(const t of Object.values(data.showcases||{})){urls.add(`assets/videos/${t.video}.mp4`);urls.add(`assets/images/${t.video}.webp`);}
+for(const t of context.window.VTA_GALLERY){urls.add(`assets/videos/${t.id}.mp4`);urls.add(`assets/images/${t.id}.webp`);}
 for(const t of data.tasks){urls.add(`assets/videos/${t.video}.mp4`);urls.add(`assets/images/${t.video}.webp`);}
 for(const entry of Object.values(data.icl))for(const role of ['reference','execution']){urls.add(`assets/images/${entry[role]}.webp`);if(!(entry.image&&role==='reference'))urls.add(`assets/videos/${entry[role]}.mp4`);}
 for(const m of html.matchAll(/data-watch="([^"]+)"/g)){urls.add(`assets/videos/${m[1]}.mp4`);urls.add(`assets/images/${m[1]}.webp`);}
