@@ -31,3 +31,25 @@ window.VTA_DATA = {
     twin:{eyebrow:'ROBOTWIN 2.0 / CLEAN-ONLY TRAINING',score:'83.8',title:'Generalization under visual variation.',description:'VTA reaches 83.8% success in randomized scenes, with a 2.56-point drop from clean evaluation. Planning and feedback control handle complementary parts of the transfer.',protocol:'50 tasks · 100 trials per task and setting for VTA · C2R shown by default',tasks:['Clean → random','Clean → clean'],rows:[{name:'VTA (ours)',scores:[83.8,86.36],average:83.8,ours:true},{name:'Qwen-RobotManip-Context',scores:[69.4,84.7],average:69.4},{name:'ME-Dex-1.0',scores:[68.12,89.58],average:68.12},{name:'InternW0',scores:[68,83.2],average:68},{name:'GigaBrain-0.7',scores:[67.92,66.8],average:67.92},{name:'PatchWAM',scores:[66.72,91.56],average:66.72},{name:'π₀.₅',scores:[46,70.7],average:46}]}
   }
 };
+
+window.VTA_GALLERY = [
+  { id: 'route-over', title: 'Reach over the obstacle', category: 'robot' },
+  { id: 'synth-toast', title: 'Insert toast into a slot', category: 'generated' },
+  { id: 'pour-execution', title: 'Pour from an animated reference', category: 'reference' },
+  { id: 'route-around', title: 'Reach around the obstacle', category: 'robot' },
+  { id: 'synth-cup', title: 'Place a cup in a basket', category: 'generated' },
+  { id: 'dog-execution', title: 'Follow the order of a fruit-placement demo', category: 'reference' },
+  { id: 'cover-cube', title: 'Cover the cube', category: 'robot' },
+  { id: 'synth-apple', title: 'Place an apple in a large bowl', category: 'generated' },
+  { id: 'fox-execution', title: 'Follow a spatial reference', category: 'reference' },
+  { id: 'cube-to-cup', title: 'Place a cube in a cup', category: 'robot' },
+  { id: 'synth-plate', title: 'Move a box onto a plate', category: 'generated' },
+  { id: 'comic-execution', title: 'Manipulate from an illustrated prompt', category: 'reference' },
+  { id: 'cup-to-basket', title: 'Place a cup in a basket on the real robot', category: 'robot' },
+  { id: 'synth-toast-alt', title: 'Insert toast from a different starting pose', category: 'generated' },
+  { id: 'pickup-execution', title: 'Follow a human pickup demonstration', category: 'reference' },
+  { id: 'general-pnp', title: 'Pick and place from an instruction', category: 'robot' },
+  { id: 'synth-fruit-plate', title: 'Move fruit onto a plate', category: 'generated' },
+  { id: 'synth-apple-basket', title: 'Move an apple into a basket', category: 'generated' },
+  { id: 'synth-apple-small-bowl', title: 'Place an apple in a small bowl', category: 'generated' }
+];

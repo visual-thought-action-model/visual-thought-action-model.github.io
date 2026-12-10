@@ -40,7 +40,11 @@ function updateMotionButton(){ $('#motion-toggle').innerHTML=motionPaused?'Resum
 updateMotionButton();
 $('#motion-toggle').addEventListener('click',()=>{
   motionPaused=!motionPaused;updateMotionButton();
+  document.dispatchEvent(new Event('vta-motion-change'));
   $$('.ambient').forEach(v=>{if(motionPaused)v.pause();else{const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{});}}});
+});
+reducedMotion.addEventListener('change', event => {
+  if (motionPaused !== event.matches) $('#motion-toggle').click();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)$$('video').forEach(v=>v.pause());else if(!motionPaused)$$('.ambient').forEach(v=>{const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)v.play().catch(()=>{});});});
 
@@ -131,7 +135,10 @@ function openMedia(button,isImage=false){
  else{const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=source(button.dataset.watch);v.poster=poster(button.dataset.watch);v.setAttribute('aria-label',button.dataset.title);content.append(v);}
  dialog.showModal();if(!isImage)content.querySelector('video').play().catch(()=>{});
 }
-$$('[data-watch]').forEach(b=>b.addEventListener('click',()=>openMedia(b)));$$('[data-image]').forEach(b=>b.addEventListener('click',()=>openMedia(b,true)));
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-watch]');
+  if (button) openMedia(button);
+});$$('[data-image]').forEach(b=>b.addEventListener('click',()=>openMedia(b,true)));
 $('#dialog-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 dialog.addEventListener('close',()=>{$('#dialog-content').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load();});$('#dialog-content').replaceChildren();mediaTrigger?.focus();if(!motionPaused&&!document.hidden)$$('.ambient').forEach(v=>{const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)v.play().catch(()=>{});});});
