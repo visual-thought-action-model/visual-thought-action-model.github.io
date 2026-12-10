@@ -2,7 +2,7 @@
 
 Project website for **Scaling Video Foundation Models Enables Generalizable Robot Behavior**.
 
-**Website:** https://mujc2021.github.io/vta/
+**Website:** https://visual-thought-action-model.github.io/
 
 The page presents instruction-following demonstrations, multimodal in-context learning, benchmark results, the VTA architecture, video-reward learning, and synthetic robot data.
 
