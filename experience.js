@@ -90,9 +90,7 @@ function setupGallery() {
   render();
 }
 
-function setupGlobe() {
-  const canvas = $('#film-globe');
-  const stage = $('#globe-stage');
+function createWebGLGlobe(canvas) {
   const gl = canvas.getContext('webgl', {alpha: true, antialias: false, powerPreference: 'low-power'});
   if (!gl) return;
 
@@ -162,12 +160,6 @@ function setupGlobe() {
   const angleUniform = gl.getUniformLocation(program, 'angle');
   const resolution = gl.getUniformLocation(program, 'resolution');
 
-  const atlas = document.createElement('canvas');
-  const tileWidth = 144;
-  const tileHeight = 94;
-  atlas.width = tileWidth * 8;
-  atlas.height = tileHeight * 5;
-  const atlasContext = atlas.getContext('2d');
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -176,6 +168,150 @@ function setupGlobe() {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.uniform1i(gl.getUniformLocation(program, 'atlas'), 0);
 
+  return {
+    resize() {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(resolution, canvas.width, canvas.height);
+    },
+    draw(atlas, angle, atlasUpdated) {
+      if (atlasUpdated) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+      gl.uniform1f(angleUniform, angle);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  };
+}
+
+function createLocalGlobe(canvas, tileWidth, tileHeight) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+
+  // Subdivide each clip to curve it around the sphere without reading media pixels.
+  const columns = 8 * 4;
+  const rows = 5 * 4;
+  const parallels = Array.from({length: rows + 1}, (_, row) => {
+    const latitude = (0.5 - row / rows) * Math.PI;
+    return {y: Math.sin(latitude), radius: Math.cos(latitude)};
+  });
+  let glow;
+  let shading;
+  let centerX;
+  let centerY;
+  let radius;
+
+  function resize() {
+    centerX = canvas.width / 2;
+    centerY = canvas.height / 2 + Math.min(canvas.width, canvas.height) * 0.0275;
+    radius = Math.min(canvas.width, canvas.height) * 0.43;
+    glow = context.createRadialGradient(centerX, centerY, radius * 0.91, centerX, centerY, radius * 1.23);
+    glow.addColorStop(0, '#9adac84a');
+    glow.addColorStop(1, '#9adac800');
+    shading = context.createRadialGradient(
+      centerX - radius * 0.27, centerY - radius * 0.27, radius * 0.15,
+      centerX, centerY, radius
+    );
+    shading.addColorStop(0, '#a9ddc914');
+    shading.addColorStop(0.72, '#14222423');
+    shading.addColorStop(0.97, '#1422249c');
+    shading.addColorStop(1, '#9adac87d');
+  }
+
+  function drawTriangle(atlas, a, b, c) {
+    const winding = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    if (winding < 0.05 || Math.max(a.z, b.z, c.z) <= 0) return;
+    const u1 = b.u - a.u;
+    const v1 = b.v - a.v;
+    const u2 = c.u - a.u;
+    const v2 = c.v - a.v;
+    const determinant = u1 * v2 - u2 * v1;
+    const xx = ((b.x - a.x) * v2 - (c.x - a.x) * v1) / determinant;
+    const yx = ((b.y - a.y) * v2 - (c.y - a.y) * v1) / determinant;
+    const xy = ((c.x - a.x) * u1 - (b.x - a.x) * u2) / determinant;
+    const yy = ((c.y - a.y) * u1 - (b.y - a.y) * u2) / determinant;
+
+    const meanX = (a.x + b.x + c.x) / 3;
+    const meanY = (a.y + b.y + c.y) / 3;
+    const overlap = 1.055;
+    context.save();
+    context.beginPath();
+    context.moveTo(meanX + (a.x - meanX) * overlap, meanY + (a.y - meanY) * overlap);
+    context.lineTo(meanX + (b.x - meanX) * overlap, meanY + (b.y - meanY) * overlap);
+    context.lineTo(meanX + (c.x - meanX) * overlap, meanY + (c.y - meanY) * overlap);
+    context.closePath();
+    context.clip();
+    context.transform(xx, yx, xy, yy, a.x - xx * a.u - xy * a.v, a.y - yx * a.u - yy * a.v);
+    const left = Math.max(0, Math.min(a.u, b.u, c.u) - 2);
+    const top = Math.max(0, Math.min(a.v, b.v, c.v) - 2);
+    const width = Math.min(atlas.width, Math.max(a.u, b.u, c.u) + 2) - left;
+    const height = Math.min(atlas.height, Math.max(a.v, b.v, c.v) + 2) - top;
+    context.drawImage(atlas, left, top, width, height, left, top, width, height);
+    context.restore();
+  }
+
+  function draw(atlas, angle) {
+    if (!radius) return;
+    const meridians = Array.from({length: columns + 1}, (_, column) => {
+      const longitude = (column / columns - 0.5) * Math.PI * 2 - angle;
+      return {x: Math.sin(longitude), z: Math.cos(longitude)};
+    });
+    const points = parallels.map((parallel, row) => meridians.map((meridian, column) => {
+      const x = parallel.radius * meridian.x;
+      const axisZ = parallel.radius * meridian.z;
+      const y = 0.981 * parallel.y - 0.195 * axisZ;
+      return {
+        x: centerX + radius * (0.954 * x + 0.300 * y),
+        y: centerY - radius * (-0.300 * x + 0.954 * y),
+        z: 0.195 * parallel.y + 0.981 * axisZ,
+        u: column * tileWidth / 4,
+        v: row * tileHeight / 4
+      };
+    }));
+
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = glow;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.save();
+    context.beginPath();
+    context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    context.clip();
+    context.fillStyle = '#253b3c';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        const a = points[row][column];
+        const b = points[row][column + 1];
+        const c = points[row + 1][column];
+        const d = points[row + 1][column + 1];
+        drawTriangle(atlas, a, b, d);
+        drawTriangle(atlas, a, d, c);
+      }
+    }
+    context.fillStyle = shading;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.restore();
+  }
+  return {resize, draw};
+}
+
+function setupGlobe() {
+  let canvas = $('#film-globe');
+  const stage = $('#globe-stage');
+  const tileWidth = 144;
+  const tileHeight = 94;
+  // file:// media can be displayed by Canvas 2D but cannot be uploaded as a WebGL texture.
+  let renderer = location.protocol === 'file:' ? null : createWebGLGlobe(canvas);
+  const useCanvas2D = !renderer;
+  if (useCanvas2D) {
+    const freshCanvas = canvas.cloneNode();
+    canvas.replaceWith(freshCanvas);
+    canvas = freshCanvas;
+    renderer = createLocalGlobe(canvas, tileWidth, tileHeight);
+  }
+  if (!renderer) return;
+
+  const atlas = document.createElement('canvas');
+  atlas.width = tileWidth * 8;
+  atlas.height = tileHeight * 5;
+  const atlasContext = atlas.getContext('2d');
   const globeEntries = gallery.filter(entry => entry.category !== 'reference');
   const globeCategories = ['robot', 'generated'].map(category => globeEntries.filter(entry => entry.category === category));
   const tileOffsets = [0, 0];
@@ -203,9 +339,14 @@ function setupGlobe() {
     frame = 0;
     if (contextLost) return;
     const active = canAnimate();
-    if (active && lastFrame && !drag) angle = (angle + Math.min(60, elapsed - lastFrame) * 0.00013) % (Math.PI * 2);
+    if (useCanvas2D && active && lastFrame && elapsed - lastFrame < 32) {
+      frame = requestAnimationFrame(draw);
+      return;
+    }
+    if (active && lastFrame && !drag) angle = (angle + Math.min(60, elapsed - lastFrame) * 0.00022) % (Math.PI * 2);
     lastFrame = active ? elapsed : 0;
-    if (atlasDirty || (active && elapsed - lastUpload > 75)) {
+    const upload = atlasDirty || (active && elapsed - lastUpload > 75);
+    if (upload) {
       const previousUpload = lastUpload;
       lastUpload = elapsed;
       atlasDirty = false;
@@ -227,12 +368,15 @@ function setupGlobe() {
         const cropWidth = tileWidth / scale;
         const cropHeight = tileHeight / scale;
         atlasContext.drawImage(picture, (width - cropWidth) / 2, (height - cropHeight) / 2, cropWidth, cropHeight, x, y, tileWidth, tileHeight);
+        if (useCanvas2D) {
+          atlasContext.strokeStyle = index % 2 === Math.floor(index / 8) % 2 ? '#416862' : '#aa7961';
+          atlasContext.lineWidth = 2;
+          atlasContext.strokeRect(x + 1, y + 1, tileWidth - 2, tileHeight - 2);
+        }
       });
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
       if ([...media.values()].some(({still}) => still.naturalWidth)) stage.classList.add('is-rendered');
     }
-    gl.uniform1f(angleUniform, angle);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    renderer.draw(atlas, angle, upload);
     if (active) frame = requestAnimationFrame(draw);
   }
 
@@ -271,8 +415,7 @@ function setupGlobe() {
     const scale = Math.min(devicePixelRatio, 1.5, 900 / Math.max(width, height));
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(resolution, canvas.width, canvas.height);
+    renderer.resize();
     requestDraw();
   }).observe(canvas);
   new IntersectionObserver(([entry]) => {
