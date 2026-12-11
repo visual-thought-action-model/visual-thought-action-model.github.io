@@ -2,43 +2,48 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111b1c">
-  <title>VTA — Scaling Video Foundation Models Enables Generalizable Robot Behavior</title>
-  <meta name="description" content="Scaling Video Foundation Models Enables Generalizable Robot Behavior. VTA transfers video priors into instruction-following robot manipulation through visual thought and closed-loop execution.">
-  <meta property="og:title" content="VTA — Scaling Video Foundation Models Enables Generalizable Robot Behavior"><meta property="og:description" content="Visual Thought Action: zero-shot instruction following, multimodal in-context learning, and synthetic robot data."><meta property="og:type" content="website"><meta property="og:image" content="https://visual-thought-action-model.github.io/assets/images/teaser.webp">
+  <meta name="theme-color" content="#08152b">
+  <title>VTA — Grounding Video Foundation Models for Generalizable Robot Manipulation</title>
+  <meta name="description" content="Grounding Video Foundation Models for Generalizable Robot Manipulation. VTA transfers video priors into instruction-following robot manipulation through visual thought and closed-loop execution.">
+  <meta property="og:title" content="VTA — Grounding Video Foundation Models for Generalizable Robot Manipulation"><meta property="og:description" content="Visual Thought Action: zero-shot instruction following, multimodal in-context learning, and synthetic robot data."><meta property="og:type" content="website"><meta property="og:image" content="https://visual-thought-action-model.github.io/assets/research/teaser.webp">
   <meta property="og:url" content="https://visual-thought-action-model.github.io/">
   <link rel="canonical" href="https://visual-thought-action-model.github.io/">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="experience.css">
-  <script src="data.js" defer></script><script src="app.js" defer></script><script src="experience.js" defer></script>
+  <link rel="icon" href="assets/brand/seed-mark.webp" type="image/webp">
+  <link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="story.css">
+  <script src="data.js" defer></script><script src="app.js" defer></script><script src="experience.js" defer></script><script src="story.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="nav-shell"><nav class="nav wrap" aria-label="Main navigation">
-  <a class="brand" href="#top" aria-label="VTA home"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 7h7l8 21L26 7h7L21 33h-6z" fill="currentColor"/><path d="M15 3h6v13h-6z" fill="#9bce6d"/></svg><strong>VTA</strong><span>ByteDance Seed</span></a>
-  <div class="nav-links" id="nav-links"><a href="#gallery">Gallery</a><a href="#method">Method</a><a href="#video-priors">Video priors</a><a href="#results">Results</a></div>
+<header class="nav-shell is-on-hero"><nav class="nav wrap" aria-label="Main navigation">
+  <a class="brand seed-brand" href="#top"><img src="assets/brand/seed-logo.webp" alt="ByteDance Seed" width="181" height="20"></a>
+  <div class="nav-links" id="nav-links"><a href="#question">The question</a><a href="#method">Method</a><a href="#gallery">Gallery</a><a href="#results">Results</a></div>
   <a class="nav-research" href="#research">Research <span aria-hidden="true">↗</span></a>
   <button class="menu-toggle icon-button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
 </nav><div class="reading-progress" aria-hidden="true"></div></header>
 <main id="main">
 <section class="landing" id="top" aria-labelledby="landing-title">
+  <img class="landing-backdrop" src="assets/hero/hero-deep-space.webp" alt="" fetchpriority="high">
+  <div class="meteor-shower" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
   <div class="wrap landing-grid">
     <div class="landing-copy">
-      <p class="landing-kicker"><span></span> Visual Thought Action Model</p>
-      <h1 id="landing-title">Scaling video foundation models <em>for robot behavior.</em></h1>
+      <p class="landing-kicker"><span></span> Imagine the world</p>
+      <h1 id="landing-title">Grounding Video<br>Foundation Models <em>for Generalizable<br>Robot Manipulation</em></h1>
       <p>VTA imagines how an instruction should unfold, then turns that visual plan into closed-loop robot actions.</p>
       <div class="landing-actions">
-        <a class="landing-button" href="#gallery">Watch the demos <span aria-hidden="true">↗</span></a>
-        <a class="landing-link" href="#method">Explore the model <span aria-hidden="true">↓</span></a>
+        <a class="landing-button" href="#question">Start the story <span aria-hidden="true">↓</span></a>
+        <a class="landing-link" href="#method">Explore the method <span aria-hidden="true">↗</span></a>
       </div>
     </div>
     <div class="globe-display">
       <div class="globe-stage" id="globe-stage" aria-hidden="true">
-        <div class="globe-orbit"></div>
-        <div class="globe-fallback"><img src="assets/images/route-over.webp" alt=""><img src="assets/images/synth-cup.webp" alt=""><img src="assets/images/cover-cube.webp" alt=""><img src="assets/images/synth-apple.webp" alt=""></div>
+        <div class="globe-orbits" aria-hidden="true"></div>
+        <div class="globe-fallback"><img src="assets/results/real-robot/route-over.webp" alt=""><img src="assets/learning/synthesis/synth-cup.webp" alt=""><img src="assets/results/real-robot/cover-cube.webp" alt=""><img src="assets/learning/synthesis/synth-apple.webp" alt=""></div>
         <canvas id="film-globe"></canvas>
       </div>
-      <div class="globe-caption"><span><i></i> Robot executions <span class="caption-divider">/</span> <i></i> Generated video</span><button id="motion-toggle" class="text-link" aria-pressed="false">Pause motion <span>Ⅱ</span></button></div>
+      <div class="globe-caption"><span><i></i> Robot executions <span class="caption-divider">/</span> <i></i> Generated video</span></div>
     </div>
   </div>
   <div class="wrap landing-metrics">
@@ -47,133 +52,281 @@
     <a href="#learning"><strong>8<span>%</span> → 76<span>%</span></strong><span>Standalone policy after synthetic training <b aria-hidden="true">↗</b></span></a>
   </div>
 </section>
-<section id="gallery" class="section wrap video-gallery" aria-labelledby="gallery-title">
-  <div class="section-heading"><div><h2 id="gallery-title">Demo <em>gallery.</em></h2></div><p>See how VTA imagines interactions, executes them on the real robot, and follows visual references.</p></div>
-  <div class="gallery-toolbar">
-    <div class="gallery-filters" role="group" aria-label="Filter demonstrations">
-      <button data-gallery-filter="all" aria-pressed="true">All videos</button>
-      <button data-gallery-filter="robot" aria-pressed="false">Real robot</button>
-      <button data-gallery-filter="generated" aria-pressed="false">Generated</button>
-      <button data-gallery-filter="reference" aria-pressed="false">In-context</button>
+<section id="question" class="story-section" aria-labelledby="story-question">
+  <div class="wrap story-wrap">
+    <div class="story-question">
+      <p class="eyebrow">The research question</p>
+      <h2 id="story-question">Can <em class="data-budget" title="About 20 hours">~20h</em> of robot data support generalizable manipulation and fine-grained instruction following?</h2>
+      <button id="reveal-story" class="landing-button" aria-controls="story-answer" aria-expanded="false">See the idea <span aria-hidden="true">↓</span></button>
     </div>
-    <span id="gallery-count" role="status"></span>
+    <div class="story-answer" id="story-answer">
+      <p class="eyebrow">The idea behind VTA</p>
+      <div class="story-split">
+        <section class="story-side story-knowledge" aria-labelledby="story-knowledge-title">
+          <div class="story-wall" aria-hidden="true">
+            <div class="story-rail"><div class="story-rail-track">
+              <video class="ambient" data-src="assets/story/world-gallery/rail-1.mp4" poster="assets/story/world-gallery/rail-1.webp" muted loop playsinline preload="none"></video>
+              <video class="ambient" data-src="assets/story/world-gallery/rail-1.mp4" poster="assets/story/world-gallery/rail-1.webp" muted loop playsinline preload="none"></video>
+            </div></div>
+            <div class="story-rail"><div class="story-rail-track">
+              <video class="ambient" data-src="assets/story/world-gallery/rail-2.mp4" poster="assets/story/world-gallery/rail-2.webp" muted loop playsinline preload="none"></video>
+              <video class="ambient" data-src="assets/story/world-gallery/rail-2.mp4" poster="assets/story/world-gallery/rail-2.webp" muted loop playsinline preload="none"></video>
+            </div></div>
+            <div class="story-rail"><div class="story-rail-track">
+              <video class="ambient" data-src="assets/story/world-gallery/rail-3.mp4" poster="assets/story/world-gallery/rail-3.webp" muted loop playsinline preload="none"></video>
+              <video class="ambient" data-src="assets/story/world-gallery/rail-3.mp4" poster="assets/story/world-gallery/rail-3.webp" muted loop playsinline preload="none"></video>
+            </div></div>
+          </div>
+          <div class="story-side-copy">
+            <h3 id="story-knowledge-title">Let world knowledge <em>generalize.</em></h3>
+          </div>
+        </section>
+        <section class="story-side story-robot" aria-labelledby="story-robot-title">
+          <img src="assets/story/robot-idea.webp" width="920" height="920" alt="A robot with an illuminated light bulb above its head" loading="lazy" decoding="async">
+          <div class="story-side-copy">
+            <h3 id="story-robot-title">Let the robot <em>make it happen.</em></h3>
+          </div>
+        </section>
+      </div>
+      <div class="story-links">
+        <details class="story-credits">
+          <summary>Footage credits</summary>
+          <ul>
+            <li>Blender Studio / Foundation. Cropped, muted excerpts from <a href="https://commons.wikimedia.org/wiki/File:Coffee_Run_-_Blender_Open_Movie-full_movie.webm">Coffee Run</a> and <a href="https://commons.wikimedia.org/wiki/File:WING_IT!_-_Blender_Open_Movie-full_movie.webm">WING IT!</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), and <a href="https://commons.wikimedia.org/wiki/File:Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm">Caminandes: Llamigos</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).</li>
+            <li>Egocentric hand footage from <a href="https://d3pa0ejgq7l6oj.cloudfront.net/">DataDensity</a> and <a href="https://signiq-lab.ai/samples/signiq-egocentric-pickpack">SignIQ Lab</a>.</li>
+            <li>Handheld gripper and robot demonstrations from <a href="https://umi-gripper.github.io/">UMI</a> and <a href="https://droid-dataset.github.io/">DROID</a>.</li>
+          </ul>
+        </details>
+        <a class="text-link" href="#method">Follow a task through VTA <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
   </div>
-  <div class="gallery-grid" id="gallery-grid"></div>
-  <button id="gallery-more" class="gallery-more">Show more videos <span aria-hidden="true">↓</span></button>
 </section>
 <section id="method" class="section wrap">
  <div class="section-heading"><div><p class="eyebrow">THE VISUAL THOUGHT ACTION MODEL</p><h2>Imagine with intent.<br><em>Act with feedback.</em></h2></div><p>Visual thought expresses both what to accomplish and how to accomplish it. VTA preserves this rich intent while letting execution respond to the world in real time.</p></div>
- <div class="flow-board" id="flow-board">
-   <div class="flow-head">
-     <div class="flow-tabs" role="group" aria-label="Highlight a data flow">
-       <button data-flow-phase="plan" aria-pressed="true">Plan the event</button>
-       <button data-flow-phase="feedback" aria-pressed="false">Run feedback</button>
-     </div>
-     <button id="flow-play" class="flow-play" aria-pressed="true">Pause sequence <span aria-hidden="true">Ⅱ</span></button>
+ <div id="basket-demo" class="basket-demo">
+   <div class="basket-top">
+     <div><h3>One basket, four instructions</h3><p>Choose an instruction to follow its plan and three-camera execution.</p></div>
    </div>
-   <div class="flow-map" id="flow-map">
-     <svg class="flow-wires" aria-hidden="true"></svg>
-     <div class="flow-node flow-input" data-flow-node="input">
-       <span class="flow-label">INPUT</span><strong>Task + ego view</strong>
-       <img src="assets/images/plan-frame-1.webp" alt="" loading="lazy">
-       <small>Instruction or reference</small>
-     </div>
-     <div class="flow-node flow-video" data-flow-node="video">
-       <span class="flow-label">VISUAL THOUGHT</span><strong>Video Expert</strong>
-       <div class="flow-film"><img src="assets/images/plan-frame-2.webp" alt="" loading="lazy"><img src="assets/images/plan-frame-3.webp" alt="" loading="lazy"></div>
-       <small>One complete event</small>
-     </div>
-     <div class="flow-node flow-memory" data-flow-node="memory">
-       <span class="flow-label">PLAN MEMORY</span><strong>IDM Expert</strong>
-       <div class="memory-tracks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-       <small>Compile once per event</small>
-     </div>
-     <div class="flow-node flow-control" data-flow-node="control">
-       <span class="flow-label">CONTROLLER</span><strong>VLA Expert</strong>
-       <div class="control-trace" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-       <small>Memory + live views</small>
-     </div>
-     <div class="flow-node flow-output" data-flow-node="output">
-       <span class="flow-label">OUTPUT</span><strong>Robot actions</strong>
-       <img src="assets/images/rl-execution.webp" alt="" loading="lazy">
-       <small>Execute an action chunk</small>
-     </div>
-     <div class="flow-node flow-observations" data-flow-node="observations">
-       <div class="observation-views"><img src="assets/images/obs-ego.webp" alt="" loading="lazy"><img src="assets/images/obs-left.webp" alt="" loading="lazy"><img src="assets/images/obs-right.webp" alt="" loading="lazy"></div>
-       <div><strong>Live observations</strong><small>Ego + left and right wrist</small></div>
+   <p class="basket-scroll-hint">Swipe to follow the full diagram.</p>
+   <div class="basket-scroll" tabindex="0" role="region" aria-label="Basket manipulation pipeline">
+     <div class="basket-map" id="basket-map">
+       <svg class="basket-wires" aria-hidden="true"></svg>
+       <div class="basket-planning">
+         <div class="basket-input" data-basket-node="input">
+           <img src="assets/method/basket/first-frame.webp" width="320" height="240" alt="Initial ego view of a blue basket in RoboDojo">
+           <span class="basket-label">FIRST FRAME + TASK PROMPT</span>
+           <p>Lift the blue basket and keep it upright.</p>
+         </div>
+         <div class="basket-module" data-basket-node="brain">
+           <span class="expert-mark brain-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+           <strong>Agentic Brain</strong>
+           <small>Defines subtask intent</small>
+         </div>
+         <div class="basket-prompts" role="group" aria-label="Select a grasp instruction">
+           <button type="button" data-branch="0" data-basket-node="prompt-0" aria-pressed="true" aria-label="Grip both rims and lift with both arms."><span class="basket-branch-number">01</span><span class="typed-prompt">Grip both rims and lift with both arms.</span></button>
+           <button type="button" data-branch="1" data-basket-node="prompt-1" aria-pressed="false" aria-label="Use the left arm to grip low on the handle and lift."><span class="basket-branch-number">02</span><span class="typed-prompt">Use the left arm to grip low on the handle and lift.</span></button>
+           <button type="button" data-branch="2" data-basket-node="prompt-2" aria-pressed="false" aria-label="Use the right arm to lift by the curved handle."><span class="basket-branch-number">03</span><span class="typed-prompt">Use the right arm to lift by the curved handle.</span></button>
+           <button type="button" data-branch="3" data-basket-node="prompt-3" aria-pressed="false" aria-label="Grip the right rim near the handle with the right arm."><span class="basket-branch-number">04</span><span class="typed-prompt">Grip the right rim near the handle with the right arm.</span></button>
+         </div>
+         <div class="basket-module" data-basket-node="video">
+           <span class="expert-mark video-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+           <strong>Video Expert</strong>
+           <small>Imagines the complete subtask</small>
+         </div>
+         <div class="basket-plans">
+           <div class="basket-plan-labels" aria-hidden="true"><span title="50 denoising steps">50 steps</span><span title="5 denoising steps">5 steps</span></div>
+           <button type="button" class="basket-plan" data-select-plan="0" data-basket-node="plan-0" aria-pressed="true" aria-label="Select both-rim grasp">
+             <span>01 · Both rims</span><span class="basket-screen"><canvas data-plan-view="0" aria-hidden="true"></canvas></span><span class="basket-screen fast-plan"><canvas data-plan-view="0" aria-hidden="true"></canvas></span>
+           </button>
+           <button type="button" class="basket-plan" data-select-plan="1" data-basket-node="plan-1" aria-pressed="false" aria-label="Select left-arm handle grasp">
+             <span>02 · Left handle</span><span class="basket-screen"><canvas data-plan-view="1" aria-hidden="true"></canvas></span><span class="basket-screen fast-plan"><canvas data-plan-view="1" aria-hidden="true"></canvas></span>
+           </button>
+           <button type="button" class="basket-plan" data-select-plan="2" data-basket-node="plan-2" aria-pressed="false" aria-label="Select right-arm handle grasp">
+             <span>03 · Right handle</span><span class="basket-screen"><canvas data-plan-view="2" aria-hidden="true"></canvas></span><span class="basket-screen fast-plan"><canvas data-plan-view="2" aria-hidden="true"></canvas></span>
+           </button>
+           <button type="button" class="basket-plan" data-select-plan="3" data-basket-node="plan-3" aria-pressed="false" aria-label="Select right-arm rim grasp">
+             <span>04 · Right rim</span><span class="basket-screen"><canvas data-plan-view="3" aria-hidden="true"></canvas></span><span class="basket-screen fast-plan"><canvas data-plan-view="3" aria-hidden="true"></canvas></span>
+           </button>
+         </div>
+       </div>
+       <div class="basket-feedback">
+         <div class="basket-module basket-idm" data-basket-node="idm">
+           <span class="expert-mark memory-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+           <strong>IDM Expert</strong><small>Compiles the plan into action memory</small>
+         </div>
+         <div class="basket-camera-group" data-basket-node="observations">
+           <div class="camera-heading"><strong>Live observations</strong><span id="basket-obs-frame">F00</span></div>
+           <div class="basket-triptych">
+             <figure><span class="basket-screen"><canvas data-observation-view="1" aria-hidden="true"></canvas></span><figcaption>Ego</figcaption></figure>
+             <figure><span class="basket-screen"><canvas data-observation-view="2" aria-hidden="true"></canvas></span><figcaption>Left wrist</figcaption></figure>
+             <figure><span class="basket-screen"><canvas data-observation-view="3" aria-hidden="true"></canvas></span><figcaption>Right wrist</figcaption></figure>
+           </div>
+         </div>
+         <div class="basket-module" data-basket-node="vla">
+           <span class="expert-mark vla-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+           <strong>VLA Expert</strong><small>Grounds the plan into physically plausible actions</small>
+         </div>
+         <div class="basket-actions" data-basket-node="actions">
+           <span class="basket-label">ACTION CHUNK</span>
+           <div id="basket-tokens" aria-hidden="true"></div>
+           <small id="basket-chunk-range">Frames 00–09</small>
+         </div>
+         <div class="basket-camera-group" data-basket-node="execution">
+           <div class="camera-heading"><strong>Robot execution</strong><span id="basket-exec-frame">F00</span></div>
+           <div class="basket-triptych">
+             <figure><span class="basket-screen"><canvas data-execution-view="1" aria-hidden="true"></canvas></span><figcaption>Ego</figcaption></figure>
+             <figure><span class="basket-screen"><canvas data-execution-view="2" aria-hidden="true"></canvas></span><figcaption>Left wrist</figcaption></figure>
+             <figure><span class="basket-screen"><canvas data-execution-view="3" aria-hidden="true"></canvas></span><figcaption>Right wrist</figcaption></figure>
+           </div>
+         </div>
+       </div>
      </div>
    </div>
-   <div class="flow-foot"><p id="flow-description">At a semantic boundary, the Video Expert imagines an event from the instruction and ego view. The IDM compiles it into reusable plan memory.</p><div class="flow-legend"><span>Plan &amp; memory</span><span>15 Hz feedback</span></div></div>
+   <div class="basket-bottom">
+     <label for="basket-timeline">Replay timeline</label><input id="basket-timeline" type="range" min="0" max="109" step="1" value="0">
+     <output id="basket-time" for="basket-timeline">Frame 00 / 109</output>
+   </div>
+   <video id="basket-sequence" data-fps="25" src="assets/method/basket/sequence.mp4" preload="none" muted playsinline hidden></video>
+   <noscript><p>Enable JavaScript to see the synchronized replay.</p></noscript>
  </div>
  <div class="method-under"><p><strong>Learn the interface together.</strong> Joint IDM–VLA training lets execution-loss gradients shape a plan representation that the controller can use.</p><div><strong>~89×</strong><span>smaller plan memory</span></div><div><strong>15 Hz</strong><span>closed-loop control</span></div><a class="text-link" href="#architecture">Explore architecture <span>↓</span></a></div>
  <figure class="architecture-figure" id="architecture">
-  <button class="architecture-visual" data-image="pipeline" data-title="VTA architecture · visual thought, compact plan memory, and feedback control" aria-label="Expand the VTA architecture diagram">
-   <div class="architecture-toolbar"><span>DETAILED ARCHITECTURE</span><span>Expand diagram <b aria-hidden="true">↗</b></span></div>
-   <img src="assets/images/pipeline.webp" width="2400" height="1070" alt="VTA architecture: the video generator supplies features to the IDM, which compiles compact memory for a VLA receiving live observations; a separate video-similarity reward branch refines the executor." loading="lazy" decoding="async">
-  </button>
+  <div class="architecture-toolbar">
+   <span>FIG. 3 / VTA ARCHITECTURE</span>
+   <button class="text-link" data-image="pipeline" data-title="VTA architecture · visual thought, compact plan memory, and feedback control">Expand diagram <b aria-hidden="true">↗</b></button>
+  </div>
+  <div class="architecture-scroll" role="region" aria-label="VTA architecture diagram" tabindex="0">
+   <div class="architecture-stage">
+    <img src="assets/method/architecture/pipeline.webp" width="2400" height="1228" alt="The ego-only video expert passes Video KV to the IDM, which compiles Plan KV once per semantic event. The VLA combines the plan with live ego and wrist observations to produce feedback actions. The figure also shows the two training stages and optional video-similarity reinforcement learning." loading="lazy" decoding="async">
+    <div class="architecture-overlays" aria-hidden="true">
+     <span class="architecture-wash attention" style="--x:6;--y:107;--w:398;--h:28"></span>
+     <span class="architecture-wash peach" style="--x:6;--y:87;--w:112;--h:13.8"></span>
+     <span class="architecture-wash gold" style="--x:150;--y:87;--w:110;--h:13.8;--delay:-1.5s"></span>
+     <span class="architecture-wash blue" style="--x:292;--y:87;--w:112;--h:13.8;--delay:-3s"></span>
+     <span class="architecture-wash gold" style="--x:420;--y:67;--w:88;--h:15;--delay:-2s"></span>
+     <span class="architecture-wash blue" style="--x:420;--y:97;--w:88;--h:16;--delay:-3.5s"></span>
+     <svg class="architecture-signals" viewBox="0 0 516 264" preserveAspectRatio="none">
+      <path class="peach" d="M117 124.6H150 M65 145V135 M65 87V61.4"/>
+      <path class="gold" d="M260 124.6H292 M205 145V135 M205 87V61.4 M464 82V97"/>
+      <path class="blue" d="M322 145V135 M384 145V135 M348 87V61.4 M420 105H416V77H405"/>
+      <path class="blue training" d="M425 242H410 M347 242H332"/>
+     </svg>
+     <video class="ambient architecture-clip" data-src="assets/method/architecture/motion/plan-early.mp4" muted loop playsinline preload="none" style="--x:24;--y:3.5;--w:40;--h:19.8"></video>
+     <video class="ambient architecture-clip" data-src="assets/method/architecture/motion/plan-late.mp4" muted loop playsinline preload="none" style="--x:67;--y:3.5;--w:40;--h:19.8"></video>
+     <video class="ambient architecture-clip architecture-rl-pair" data-src="assets/method/architecture/motion/rl-synchronized.mp4" muted loop playsinline preload="none" style="--x:418;--y:29.5;--w:91;--h:25"></video>
+    </div>
+   </div>
+  </div>
+  <span class="architecture-scroll-hint">Swipe to explore the diagram <span aria-hidden="true">→</span></span>
   <figcaption><h3>Plan at the subtask level.<br> Respond at control frequency.</h3><p>The IDM compiles the video plan into compact memory once per semantic subtask. The VLA combines this memory with fresh observations for 15 Hz feedback control, preserving the intended behavior while responding to the current scene. The right-hand branch uses video similarity to provide a dense reward for refining the executor.</p></figcaption>
  </figure>
 </section>
-<section id="demos" class="section wrap">
- <div class="section-heading"><div><p class="eyebrow">INSTRUCTION FOLLOWING IN DETAIL</p><h2>Change the instruction.<br><em>Change the interaction.</em></h2></div><p>Arm choice, grasp location, object selection, and placement style all change the intended behavior. VTA expresses these details as visual thought and carries them through to execution.</p></div>
- <div class="instruction-explorer"><div class="showcase-tabs" role="tablist" aria-label="Instruction-following showcase">
-  <button role="tab" id="showcase-tab-grasps" aria-controls="instruction-panel" data-showcase="grasps" aria-selected="true"><span>01 / ROBODOJO</span><strong>Grasp specification</strong><small>One basket. Four ways to grasp.</small><i>↗</i></button>
-  <button role="tab" id="showcase-tab-tasks" aria-controls="instruction-panel" data-showcase="tasks" aria-selected="false" tabindex="-1"><span>02 / REAL ROBOT</span><strong>Diverse tasks</strong><small>Sixteen manipulation examples.</small><i>↗</i></button>
-  <button role="tab" id="showcase-tab-placement" aria-controls="instruction-panel" data-showcase="placement" aria-selected="false" tabindex="-1"><span>03 / REAL ROBOT</span><strong>Grasp &amp; placement</strong><small>Fine-grained control of interaction.</small><i>↗</i></button>
- </div><div class="instruction-panel" id="instruction-panel" role="tabpanel" aria-labelledby="showcase-tab-grasps"><div class="stage-toolbar"><span id="instruction-kind">ROBODOJO / INSTRUCTION-CONDITIONED GRASPS</span><button id="instruction-expand" class="text-link" data-watch="instruction-grasps" data-title="RoboDojo · four instruction-conditioned basket grasps">Expand <span>↗</span></button></div><video id="instruction-video" poster="assets/images/instruction-grasps.webp" controls muted loop playsinline preload="none" aria-label="Instruction-following showcase"></video><div class="instruction-caption"><div><h3 id="instruction-title">One basket, four instructed grasps.</h3><p id="instruction-description">Changing the instruction changes the acting arm, the grasp point, or the coordination between both arms.</p></div><span id="instruction-count">4 grasp variants</span></div></div></div>
+<section id="gallery" class="section wrap video-gallery" aria-labelledby="gallery-title">
+ <div class="section-heading">
+  <div><h2 id="gallery-title">Demo <em>gallery.</em></h2></div>
+  <p>Explore how instructions change what the robot picks up, where it grasps, and how it places an object.</p>
+ </div>
+ <div class="instruction-explorer" id="demos"><div class="showcase-tabs" role="tablist" aria-label="Instruction-following showcase">
+  <button role="tab" id="showcase-tab-tasks" aria-controls="instruction-panel" data-showcase="tasks" aria-selected="true"><span>REAL ROBOT</span><strong>Diverse tasks</strong><small>Sixteen manipulation examples.</small><i aria-hidden="true">↗</i></button>
+  <button role="tab" id="showcase-tab-placement" aria-controls="instruction-panel" data-showcase="placement" aria-selected="false" tabindex="-1"><span>REAL ROBOT</span><strong>Grasp &amp; placement</strong><small>Eight fine-grained interactions.</small><i aria-hidden="true">↗</i></button>
+  <button role="tab" id="showcase-tab-grasps" aria-controls="instruction-panel" data-showcase="grasps" aria-selected="false" tabindex="-1"><span>ROBODOJO</span><strong>Grasp specification</strong><small>One basket. Four ways to grasp.</small><i aria-hidden="true">↗</i></button>
+ </div><div class="instruction-panel" id="instruction-panel" role="tabpanel" aria-labelledby="showcase-tab-tasks"><div class="stage-toolbar"><span id="instruction-kind">REAL ROBOT / DIVERSE MANIPULATION</span><button id="instruction-expand" class="text-link" data-watch="instruction-tasks" data-title="Real robot · diverse manipulation tasks">Expand <span>↗</span></button></div><video id="instruction-video" class="ambient" poster="assets/demos/instruction/instruction-tasks.webp" controls muted loop playsinline preload="none" aria-label="Instruction-following showcase"></video><div class="instruction-caption"><div><h3 id="instruction-title">A broad repertoire of instructed behaviors.</h3><p id="instruction-description">Sixteen real-robot examples span a range of objects and manipulation tasks.</p></div><span id="instruction-count">16 examples</span></div></div></div>
 </section>
-<section id="video-priors" class="dark-section">
- <div class="wrap section"><div class="section-heading"><div><p class="eyebrow">WHERE GENERALIZATION BEGINS</p><h2>Better video priors.<br><em>Broader robot behavior.</em></h2></div><p>With the same VTA execution interface and 20 hours of target adaptation, a general-purpose video model transfers richer instruction-following behavior to the robot.</p></div>
- <div class="prior-dashboard"><div class="prior-story"><span class="small-label">GENERAL PICKUP / UNSEEN CLUTTER</span><div class="large-comparison"><span>5<small>%</small></span><span class="comparison-arrow">↗</span><strong>27<small>%</small></strong></div><p>BAGEL + embodied pretraining <span>→</span> MiniMax H3</p><div class="prior-footnote"><strong>20 h</strong><span>Target adaptation for each model.<br>BAGEL + PT additionally uses 70,000 h of embodied pretraining.</span></div></div><div class="prior-chart"><div class="prior-chart-head"><h3>What transfers from the backbone?</h3><div class="segmented" role="group" aria-label="Backbone comparison metric"><button data-prior-metric="if" aria-pressed="true">Joint IF</button><button data-prior-metric="success" aria-pressed="false">Task success</button></div></div><div id="prior-bars" aria-live="polite"></div><p class="chart-note" id="prior-note"></p></div></div>
- <div class="plan-section-head"><div><span class="small-label">A CLOSER LOOK AT VISUAL THOUGHT</span><h3>The plan has to communicate the right behavior.</h3></div><button class="outline-button" id="plan-play">Play all three <span>▷</span></button></div>
- <div class="plan-triptych"><article><div class="plan-video"><video data-plan="plan-correct" poster="assets/images/plan-correct.webp" muted loop playsinline preload="none" aria-label="Correct generated plan: grasp and tilt the bottle"></video><span class="plan-badge good">01 / Correct</span></div><h4>A clear, correct interaction</h4><p>The robot grasps the intended bottle and tilts it to pour.</p></article><article><div class="plan-video"><video data-plan="plan-blurry" poster="assets/images/plan-blurry.webp" muted loop playsinline preload="none" aria-label="Blurred generated plan with unclear action information"></video><span class="plan-badge">02 / Blurry</span></div><h4>Unclear action information</h4><p>Visual degradation obscures the grasp and motion, weakening the plan's guidance.</p></article><article><div class="plan-video"><video data-plan="plan-wrong" poster="assets/images/plan-wrong.webp" muted loop playsinline preload="none" aria-label="Incorrect generated plan: robot picks up a bowl"></video><span class="plan-badge">03 / Wrong</span></div><h4>A different behavioral intent</h4><p>The video plans a grasp of the bowl instead of the bottle.</p></article></div>
+<section id="results" class="section wrap">
+ <div class="section-heading"><div><p class="eyebrow">THE EXPERIMENTAL PICTURE</p><h2>Generalization,<br><em>measured in action.</em></h2></div><p>Across unseen real-world tasks, open-ended instructions and randomized simulation scenes, VTA connects broad video knowledge to effective manipulation.</p></div>
+ <div class="benchmark-tabs" role="tablist" aria-label="Benchmark"><button role="tab" aria-selected="true" data-benchmark="real"><strong>Real-world</strong><span>01 / Unseen tasks</span></button><button role="tab" aria-selected="false" data-benchmark="dojo"><strong>RoboDojo-Open</strong><span>02 / Open instructions</span></button><button role="tab" aria-selected="false" data-benchmark="twin"><strong>RoboTwin 2.0</strong><span>03 / Clean → random</span></button></div>
+ <div class="benchmark-panel"><div class="benchmark-insight"><span id="benchmark-eyebrow" class="small-label"></span><div id="benchmark-score" class="benchmark-score"></div><span id="benchmark-score-label" class="benchmark-score-label"></span><h3 id="benchmark-title"></h3><p id="benchmark-description"></p><span id="benchmark-protocol" class="protocol"></span></div><div class="benchmark-chart"><div class="chart-title-row"><h3>Task success <span>(%) ↑</span></h3><label class="task-select-label">Show <select id="benchmark-task" aria-label="Benchmark task"></select></label></div><div id="benchmark-bars" class="chart-motion" role="region" aria-label="Benchmark results chart" aria-live="polite" tabindex="0"></div><p class="benchmark-scroll-hint">Swipe to see all methods <span aria-hidden="true">→</span></p></div></div>
+ <details class="data-details"><summary>Explore the full benchmark data <span>+</span></summary><div id="benchmark-table" class="table-scroll"></div></details>
+ <details class="benchmark-videos"><summary>Watch the five real-robot benchmark tasks <span>+</span></summary>
+ <div class="demo-workbench"><div class="demo-nav" role="tablist" aria-label="Real robot task"><!-- Generated task selectors --></div><div class="demo-stage"><div class="stage-toolbar"><span id="demo-kind">REAL-ROBOT EXECUTION</span><span id="demo-count">01 / 05</span></div><div class="video-frame"><video id="demo-video" class="ambient" poster="assets/results/real-robot/track-front.webp" controls muted loop playsinline preload="none" aria-label="Selected real robot demonstration"></video><div id="demo-route" class="route-switch" aria-label="Obstacle approach route"><button data-route="front" class="active" aria-pressed="true">Around the front</button><button data-route="above" aria-pressed="false">Over the top</button></div></div><div class="demo-caption"><div><p class="small-label">WHAT THE TASK TESTS</p><h3 id="demo-title">Route-conditioned reaching</h3><p id="demo-description"></p></div><div class="case-score"><strong id="demo-score">95<span>%</span></strong><span>task success</span></div></div></div></div>
+ <p class="protocol">Five tasks excluded from the adaptation task set · 20 trials per task · No task-specific fine-tuning</p>
+ </details>
+ <p class="results-source">Scores and evaluation settings follow the technical report. Simulation baseline scores are reported from the leaderboards cited in the paper.</p>
+</section>
+<section id="video-priors" class="dark-section" aria-labelledby="priors-title">
+ <div class="wrap section">
+ <header class="prior-intro">
+  <h2 id="priors-title">Better video priors. <em>Broader robot behavior.</em></h2>
+  <p>We change the video backbone while keeping the VTA execution interface and 20 hours of target adaptation fixed.</p>
+ </header>
+ <div class="prior-dashboard">
+  <div class="prior-story">
+   <h3>General pickup in unseen clutter</h3>
+   <div class="pickup-comparison">
+    <div><strong>5<small>%</small></strong><span>BAGEL + embodied pretraining</span></div>
+    <span class="pickup-arrow" aria-hidden="true">→</span>
+    <div><strong>27<small>%</small></strong><span>MiniMax H3</span></div>
+   </div>
+   <p>Task success in RoboDojo-Open. BAGEL + PT also uses 70,000 hours of embodied pretraining.</p>
+  </div>
+  <div class="prior-chart">
+   <div class="prior-chart-head">
+    <h3>Across all eight tasks</h3>
+    <div class="segmented" role="group" aria-label="Backbone comparison metric"><button data-prior-metric="if" aria-pressed="true">Video instruction following</button><button data-prior-metric="success" aria-pressed="false">Task success</button></div>
+   </div>
+   <div id="prior-bars" class="chart-motion" aria-live="polite"></div>
+   <p class="chart-note" id="prior-note"></p>
+  </div>
+ </div>
+ <div class="plan-section-head"><h3>How clearly does the plan show the task?</h3></div>
+ <div class="plan-triptych"><article><div class="plan-video"><video class="ambient" data-src="assets/results/video-priors/plan-correct.mp4" poster="assets/results/video-priors/plan-correct.webp" muted loop playsinline preload="none" aria-label="Correct generated plan: grasp and tilt the bottle"></video><span class="plan-badge good">01 / Correct</span></div><h4>A clear, correct interaction</h4><p>The robot grasps the intended bottle and tilts it to pour.</p></article><article><div class="plan-video"><video class="ambient" data-src="assets/results/video-priors/plan-blurry.mp4" poster="assets/results/video-priors/plan-blurry.webp" muted loop playsinline preload="none" aria-label="Blurred generated plan with unclear action information"></video><span class="plan-badge">02 / Blurry</span></div><h4>Unclear action information</h4><p>Visual degradation obscures the grasp and motion, weakening the plan's guidance.</p></article><article><div class="plan-video"><video class="ambient" data-src="assets/results/video-priors/plan-wrong.mp4" poster="assets/results/video-priors/plan-wrong.webp" muted loop playsinline preload="none" aria-label="Incorrect generated plan: robot picks up a bowl"></video><span class="plan-badge">03 / Wrong</span></div><h4>A different behavioral intent</h4><p>The video plans a grasp of the bowl instead of the bottle.</p></article></div>
  </div>
 </section>
 <section id="icl" class="icl-section"><div class="section wrap">
  <div class="section-heading"><div><p class="eyebrow">INHERITED MULTIMODAL CAPABILITIES</p><h2>Show the behavior.<br><em>Let the robot interpret it.</em></h2></div><div><p>Images, videos and audio can specify intent through the video foundation model's existing interface. The same visual-thought pathway grounds that intent in robot action.</p><span class="pill">No ICL-specific training</span></div></div>
  <div class="icl-tabs" role="tablist" aria-label="In-context learning example"><button role="tab" aria-selected="true" data-icl="pour">Animation <span>↗</span></button><button role="tab" aria-selected="false" data-icl="fox">Spatial relations <span>↗</span></button><button role="tab" aria-selected="false" data-icl="dog">Temporal order <span>↗</span></button><button role="tab" aria-selected="false" data-icl="pickup">Human reference <span>↗</span></button><button role="tab" aria-selected="false" data-icl="comic">Illustrated prompt <span>↗</span></button></div>
- <div class="icl-player"><div class="icl-media"><span class="media-kicker" id="icl-input-label">ANIMATED REFERENCE</span><img id="icl-image" src="assets/images/comic-reference.webp" alt="Four-panel illustrated instruction: pick up a blue cube and place it in a cup" hidden><video id="icl-reference" poster="assets/images/pour-reference.webp" muted playsinline loop preload="none" aria-label="In-context reference video"></video></div><div class="icl-bridge" aria-hidden="true"><span>VTA</span><svg viewBox="0 0 80 24"><path d="M1 12h71m-9-8 9 8-9 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div><div class="icl-media"><span class="media-kicker">ROBOT EXECUTION</span><video id="icl-execution" poster="assets/images/pour-execution.webp" muted playsinline loop preload="none" aria-label="Robot execution conditioned on reference"></video></div></div>
- <div class="icl-caption"><div><h3 id="icl-title">A new appearance. The same pouring intent.</h3><p id="icl-description">An animated character provides the behavioral reference; the robot realizes the pouring interaction in its own scene.</p></div><button id="icl-play" class="button primary">Play the pair <span>▷</span></button></div>
+ <div class="icl-player"><div class="icl-media"><span class="media-kicker" id="icl-input-label">ANIMATED REFERENCE</span><img id="icl-image" src="assets/demos/in-context/comic-reference.webp" alt="Four-panel illustrated instruction: pick up a blue cube and place it in a cup" hidden><video id="icl-reference" class="ambient" poster="assets/demos/in-context/pour-reference.webp" muted playsinline loop preload="none" aria-label="In-context reference video"></video></div><div class="icl-bridge" aria-hidden="true"><span>VTA</span><svg viewBox="0 0 80 24"><path d="M1 12h71m-9-8 9 8-9 8"/><path class="icl-signal" d="M2 12h67"/></svg></div><div class="icl-media"><span class="media-kicker">ROBOT EXECUTION</span><video id="icl-execution" class="ambient" poster="assets/demos/in-context/pour-execution.webp" muted playsinline loop preload="none" aria-label="Robot execution conditioned on reference"></video></div></div>
+ <div class="icl-caption"><div><h3 id="icl-title">A new appearance. The same pouring intent.</h3><p id="icl-description">An animated character provides the behavioral reference; the robot realizes the pouring interaction in its own scene.</p></div></div>
  <p class="protocol">Qualitative reference-conditioned examples · Fixed model parameters at inference</p>
 </div></section>
-<section id="results" class="section wrap">
- <div class="section-heading"><div><p class="eyebrow">THE EXPERIMENTAL PICTURE</p><h2>Generalization,<br><em>measured in action.</em></h2></div><p>Across unseen real-world tasks, open-ended instructions and randomized simulation scenes, VTA connects broad video knowledge to effective manipulation.</p></div>
- <div class="benchmark-tabs" role="tablist" aria-label="Benchmark"><button role="tab" aria-selected="true" data-benchmark="real"><strong>Real-world</strong><span>01 / Unseen tasks</span></button><button role="tab" aria-selected="false" data-benchmark="dojo"><strong>RoboDojo-Open</strong><span>02 / Open instructions</span></button><button role="tab" aria-selected="false" data-benchmark="twin"><strong>RoboTwin 2.0</strong><span>03 / Clean → random</span></button></div>
- <div class="benchmark-panel"><div class="benchmark-insight"><span id="benchmark-eyebrow" class="small-label"></span><div id="benchmark-score" class="benchmark-score"></div><span id="benchmark-score-label" class="benchmark-score-label"></span><h3 id="benchmark-title"></h3><p id="benchmark-description"></p><span id="benchmark-protocol" class="protocol"></span></div><div class="benchmark-chart"><div class="chart-title-row"><h3>Task success <span>(%) ↑</span></h3><label class="task-select-label">Show <select id="benchmark-task" aria-label="Benchmark task"></select></label></div><div id="benchmark-bars" aria-live="polite"></div><div class="chart-axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div></div></div>
- <details class="data-details"><summary>Explore the full benchmark data <span>+</span></summary><div id="benchmark-table" class="table-scroll"></div></details>
- <details class="benchmark-videos"><summary>Watch the five real-robot benchmark tasks <span>+</span></summary>
- <div class="demo-workbench"><div class="demo-nav" role="tablist" aria-label="Real robot task"><!-- Generated task selectors --></div><div class="demo-stage"><div class="stage-toolbar"><span id="demo-kind">REAL-ROBOT EXECUTION</span><span id="demo-count">01 / 05</span></div><div class="video-frame"><video id="demo-video" poster="assets/images/track-front.webp" controls muted loop playsinline preload="none" aria-label="Selected real robot demonstration"></video><div id="demo-route" class="route-switch" aria-label="Obstacle approach route"><button data-route="front" class="active" aria-pressed="true">Around the front</button><button data-route="above" aria-pressed="false">Over the top</button></div></div><div class="demo-caption"><div><p class="small-label">WHAT THE TASK TESTS</p><h3 id="demo-title">Route-conditioned reaching</h3><p id="demo-description"></p></div><div class="case-score"><strong id="demo-score">95<span>%</span></strong><span>task success</span></div></div></div></div>
- <p class="protocol">Five tasks excluded from the adaptation task set · 20 trials per task · No task-specific fine-tuning</p>
- </details>
- <p class="results-source">Scores and evaluation settings follow the technical report. Simulation baseline scores are reported from the leaderboards cited in the paper.</p>
-</section>
 <section class="learning-section" id="learning"><div class="section wrap">
  <div class="section-heading"><div><p class="eyebrow">BEYOND EXECUTION</p><h2>A thought can also<br><em>be a teacher.</em></h2></div><p>An explicit video representation does more than condition actions. It supplies a target for reinforcement learning and generates demonstrations for downstream policies.</p></div>
  <div class="learning-grid">
   <article class="reward-study">
    <div class="reward-copy"><span class="small-label">ONLINE / DENSE VIDEO REWARD</span><h3>Give exploration a direction.</h3><div class="reward-path"><div><strong>7.0<small>%</small></strong><span>Adaptation</span></div><i>→</i><div><strong>25.88<small>%</small></strong><span>+ Task reward</span></div><i>→</i><div><strong>31.5<small>%</small></strong><span>+ Video reward</span></div></div><p>Video similarity supplies feedback from contact through placement, complementing task-completion reward. In this rollout, the policy grasps the division symbol and releases it onto the target mat to complete <strong>8 ÷ 2 = 4</strong>.</p></div>
-   <div class="reward-media"><div class="reward-videos"><button data-watch="rl-plan" data-title="Visual thought · Grasp the division symbol and place it on the target mat"><img src="assets/images/rl-plan.webp" alt="Generated reference for completing the equation with the division symbol" loading="lazy"><span>Target video ↗</span></button><button data-watch="rl-execution" data-title="Policy execution · Grasp, transport, and release on the target mat"><img src="assets/images/rl-execution.webp" alt="Completed equation after the policy placed the division symbol on the mat" loading="lazy"><span>Complete execution ↗</span></button></div>
-   <button class="text-link reward-multiview" data-watch="rl-execution-multiview" data-title="Complete policy rollout · Ego and both wrist cameras">Watch all three camera views <span aria-hidden="true">↗</span></button></div>
+   <div class="reward-media">
+    <button class="reward-rollout" data-watch="rl-execution-multiview" data-title="Complete policy rollout · Ego and both wrist cameras">
+     <video class="ambient" data-src="assets/learning/reward/rl-execution-multiview.mp4" poster="assets/learning/reward/rl-execution-multiview.webp" muted loop playsinline preload="none" aria-label="RoboDojo equation completion from the ego and two wrist cameras"></video>
+     <span>Ego + both wrist cameras <b aria-hidden="true">↗</b></span>
+    </button>
+   </div>
   </article>
   <article class="synthesis-study">
    <div class="synthesis-heading"><div><span class="small-label">OFFLINE / SYNTHETIC DEMONSTRATIONS</span><h3>Turn imagined behavior into data.</h3></div><p>Varied prompts and initial scenes produce diverse manipulation trajectories. The IDM supplies action labels, turning these imagined interactions into demonstrations for policy learning.</p></div>
-   <div class="synth-grid" aria-label="Eight synthetic manipulation demonstrations">
-   <button class="synthetic-demo" data-watch="synth-toast" data-title="Generated trajectory · Toast insertion · I"><video class="ambient" data-src="assets/videos/synth-toast.mp4" poster="assets/images/synth-toast.webp" muted loop playsinline preload="none" aria-label="Generated video: Toast insertion · I"></video><div class="synth-card-caption"><small>01</small><strong>Toast insertion · I</strong><i aria-hidden="true">↗</i></div></button>
-   <button class="synthetic-demo" data-watch="synth-toast-alt" data-title="Generated trajectory · Toast insertion · II"><video class="ambient" data-src="assets/videos/synth-toast-alt.mp4" poster="assets/images/synth-toast-alt.webp" muted loop playsinline preload="none" aria-label="Generated video: Toast insertion · II"></video><div class="synth-card-caption"><small>02</small><strong>Toast insertion · II</strong><i aria-hidden="true">↗</i></div></button>
-   <button class="synthetic-demo" data-watch="synth-plate" data-title="Generated trajectory · Box to plate"><video class="ambient" data-src="assets/videos/synth-plate.mp4" poster="assets/images/synth-plate.webp" muted loop playsinline preload="none" aria-label="Generated video: Box to plate"></video><div class="synth-card-caption"><small>03</small><strong>Box to plate</strong><i aria-hidden="true">↗</i></div></button>
-   <button class="synthetic-demo" data-watch="synth-cup" data-title="Generated trajectory · Cup to basket"><video class="ambient" data-src="assets/videos/synth-cup.mp4" poster="assets/images/synth-cup.webp" muted loop playsinline preload="none" aria-label="Generated video: Cup to basket"></video><div class="synth-card-caption"><small>04</small><strong>Cup to basket</strong><i aria-hidden="true">↗</i></div></button>
-   <button class="synthetic-demo" data-watch="synth-fruit-plate" data-title="Generated trajectory · Fruit to plate"><video class="ambient" data-src="assets/videos/synth-fruit-plate.mp4" poster="assets/images/synth-fruit-plate.webp" muted loop playsinline preload="none" aria-label="Generated video: Fruit to plate"></video><div class="synth-card-caption"><small>05</small><strong>Fruit to plate</strong><i aria-hidden="true">↗</i></div></button>
-   <button class="synthetic-demo" data-watch="synth-apple-basket" data-title="Generated trajectory · Apple to basket"><video class="ambient" data-src="assets/videos/synth-apple-basket.mp4" poster="assets/images/synth-apple-basket.webp" muted loop playsinline preload="none" aria-label="Generated video: Apple to basket"></video><div class="synth-card-caption"><small>06</small><strong>Apple to basket</strong><i aria-hidden="true">↗</i></div></button>
-   <button class="synthetic-demo" data-watch="synth-apple" data-title="Generated trajectory · Apple to large bowl"><video class="ambient" data-src="assets/videos/synth-apple.mp4" poster="assets/images/synth-apple.webp" muted loop playsinline preload="none" aria-label="Generated video: Apple to large bowl"></video><div class="synth-card-caption"><small>07</small><strong>Apple to large bowl</strong><i aria-hidden="true">↗</i></div></button>
-   <button class="synthetic-demo" data-watch="synth-apple-small-bowl" data-title="Generated trajectory · Apple to small bowl"><video class="ambient" data-src="assets/videos/synth-apple-small-bowl.mp4" poster="assets/images/synth-apple-small-bowl.webp" muted loop playsinline preload="none" aria-label="Generated video: Apple to small bowl"></video><div class="synth-card-caption"><small>08</small><strong>Apple to small bowl</strong><i aria-hidden="true">↗</i></div></button>
+   <div class="synthesis-console">
+    <figure class="synthesis-preview" id="synth-panel" role="tabpanel" aria-labelledby="synth-tab-1">
+     <video id="synth-video" class="ambient" data-src="assets/learning/synthesis/synth-toast.mp4" poster="assets/learning/synthesis/synth-toast.webp" muted loop playsinline preload="none" aria-label="Generated trajectory: Toast insertion"></video>
+     <figcaption><h4 id="synth-title">Toast insertion</h4><button class="text-link" id="synth-expand" data-watch="synth-toast" data-title="Generated trajectory · Toast insertion">Expand <span aria-hidden="true">↗</span></button></figcaption>
+    </figure>
+    <div class="synthesis-selectors" role="tablist" aria-label="Synthetic trajectory">
+     <button id="synth-tab-1" role="tab" aria-controls="synth-panel" aria-selected="true" data-synth="synth-toast"><img src="assets/learning/synthesis/synth-toast.webp" alt="" loading="lazy"><span>Toast insertion</span></button>
+     <button id="synth-tab-2" role="tab" aria-controls="synth-panel" aria-selected="false" tabindex="-1" data-synth="synth-toast-alt"><img src="assets/learning/synthesis/synth-toast-alt.webp" alt="" loading="lazy"><span>Toast from a new pose</span></button>
+     <button id="synth-tab-3" role="tab" aria-controls="synth-panel" aria-selected="false" tabindex="-1" data-synth="synth-plate"><img src="assets/learning/synthesis/synth-plate.webp" alt="" loading="lazy"><span>Box to plate</span></button>
+     <button id="synth-tab-4" role="tab" aria-controls="synth-panel" aria-selected="false" tabindex="-1" data-synth="synth-cup"><img src="assets/learning/synthesis/synth-cup.webp" alt="" loading="lazy"><span>Cup to basket</span></button>
+     <button id="synth-tab-5" role="tab" aria-controls="synth-panel" aria-selected="false" tabindex="-1" data-synth="synth-fruit-plate"><img src="assets/learning/synthesis/synth-fruit-plate.webp" alt="" loading="lazy"><span>Fruit to plate</span></button>
+     <button id="synth-tab-6" role="tab" aria-controls="synth-panel" aria-selected="false" tabindex="-1" data-synth="synth-apple-basket"><img src="assets/learning/synthesis/synth-apple-basket.webp" alt="" loading="lazy"><span>Apple to basket</span></button>
+     <button id="synth-tab-7" role="tab" aria-controls="synth-panel" aria-selected="false" tabindex="-1" data-synth="synth-apple"><img src="assets/learning/synthesis/synth-apple.webp" alt="" loading="lazy"><span>Apple to large bowl</span></button>
+     <button id="synth-tab-8" role="tab" aria-controls="synth-panel" aria-selected="false" tabindex="-1" data-synth="synth-apple-small-bowl"><img src="assets/learning/synthesis/synth-apple-small-bowl.webp" alt="" loading="lazy"><span>Apple to small bowl</span></button>
+    </div>
    </div>
-   <div class="synthesis-summary"><div class="synthetic-process"><span><strong>200</strong> initial scenes</span><b>×</b><span><strong>5</strong> prompts / scene</span><b>→</b><span><strong>760</strong> retained trajectories</span></div><p>Filtering 1,000 candidate videos yields 760 trajectories with IDM action labels. This corpus raises a downstream policy's mean success from <strong>8% to 76%</strong>.</p></div>
+   <div class="synthesis-summary">
+    <div>
+     <div class="synthetic-process"><span><strong>200</strong> initial scenes</span><b>×</b><span><strong>5</strong> prompts / scene</span><b>→</b><span><strong>760</strong> retained trajectories</span></div>
+     <p>Filtering 1,000 candidate videos yields 760 trajectories with IDM action labels for downstream policy training.</p>
+    </div>
+    <figure class="synthesis-impact chart-motion">
+     <figcaption>Downstream policy success · 5 tasks</figcaption>
+     <div class="impact-row"><span>Before fine-tuning</span><span class="impact-track"><i class="chart-fill" style="--value:8%"></i></span><strong>8%</strong></div>
+     <div class="impact-row improved"><span>+ synthetic data</span><span class="impact-track"><i class="chart-fill" style="--value:76%"></i></span><strong>76%</strong></div>
+    </figure>
+   </div>
   </article>
  </div>
 </div></section>
-<section id="research" class="section wrap research-section"><div class="research-title"><p class="eyebrow">THE RESEARCH</p><h2>Scaling Video Foundation Models Enables Generalizable Robot Behavior</h2><p class="authors">ByteDance Seed · 2026</p><a class="text-link" href="assets/images/teaser.webp" target="_blank" rel="noopener">Open the research overview <span>↗</span></a></div><div class="research-copy"><h3>Abstract</h3><p>Generalizable robot manipulation requires following diverse, fine-grained instructions beyond the coverage of robot demonstrations. VTA transfers the behavioral priors of general-purpose video foundation models through <em>visual thought</em>: an explicit video representation that specifies what to accomplish and how to accomplish it.</p><p>A Video Expert imagines a semantic subtask, an IDM Expert compiles it into compact plan memory, and a VLA Expert combines that memory with live observations for high-frequency feedback control. The same representation supports multimodal in-context learning without ICL-specific training, dense rewards for reinforcement learning, and action-labeled data synthesis.</p><div class="resource-links" id="resource-links"></div><details class="citation"><summary>Cite this work <span>+</span></summary><div class="citation-head"><span>BIBTEX</span><button id="copy-citation">Copy</button></div><pre id="bibtex">@misc{seed2026vta,
-  title  = {Scaling Video Foundation Models Enables
-            Generalizable Robot Behavior},
+<section id="research" class="section wrap research-section"><div class="research-title"><p class="eyebrow">THE RESEARCH</p><h2>Grounding Video Foundation Models for Generalizable Robot Manipulation</h2><p class="authors">ByteDance Seed · 2026</p><a class="text-link" href="assets/research/teaser.webp" target="_blank" rel="noopener">Open the research overview <span>↗</span></a></div><div class="research-copy"><h3>Abstract</h3><p>Generalizable robot manipulation requires following diverse, fine-grained instructions beyond the coverage of robot demonstrations. VTA transfers the behavioral priors of general-purpose video foundation models through <em>visual thought</em>: an explicit video representation that specifies what to accomplish and how to accomplish it.</p><p>A Video Expert imagines a semantic subtask, an IDM Expert compiles it into compact plan memory, and a VLA Expert combines that memory with live observations for high-frequency feedback control. The same representation supports multimodal in-context learning without ICL-specific training, dense rewards for reinforcement learning, and action-labeled data synthesis.</p><div class="resource-links" id="resource-links"></div><details class="citation"><summary>Cite this work <span>+</span></summary><div class="citation-head"><span>BIBTEX</span><button id="copy-citation">Copy</button></div><pre id="bibtex">@misc{seed2026vta,
+  title  = {Grounding Video Foundation Models for Generalizable
+            Robot Manipulation},
   author = {{ByteDance Seed}},
   year   = {2026}
 }</pre><p id="copy-status" role="status"></p></details></div></section>
@@ -181,4 +334,5 @@
 <footer class="wrap footer"><a href="#top" class="footer-brand">VTA<span>Visual Thought Action Model</span></a><span>ByteDance Seed · 2026</span><a href="#top" class="text-link">Back to top ↑</a></footer>
 <dialog id="media-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-button" aria-label="Close media">×</button></div><div id="dialog-content"></div></dialog>
 <noscript><div class="noscript-notice">Enable JavaScript to browse the interactive demonstrations and benchmark charts. All videos and figures are included in the site's assets directory.</div></noscript>
+<canvas id="pointer-stardust" aria-hidden="true"></canvas>
 </body></html>

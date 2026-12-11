@@ -11,7 +11,7 @@ LOCAL_DEVELOPMENT.md
 prepare_media.py
 scripts/update_page_media.py
 assets/media-manifest.json
-assets/images/*.json
+assets/method/architecture/*.json
 .openai/
 .env
 .env.*

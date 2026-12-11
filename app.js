@@ -2,17 +2,15 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const data = window.VTA_DATA;
+const dialog = $('#media-dialog');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let motionPaused = reducedMotion.matches;
-const source = id => `assets/videos/${id}.mp4`;
-const poster = id => `assets/images/${id}.webp`;
+const mediaGroups = Object.fromEntries(Object.entries(window.VTA_MEDIA_GROUPS)
+  .flatMap(([group, ids]) => ids.map(id => [id, group])));
+const assetPath = (id, extension) => `assets/${mediaGroups[id]}/${id}.${extension}`;
+const source = id => assetPath(id, 'mp4');
+const poster = id => assetPath(id, 'webp');
 const format = n => Number(n.toFixed(2)).toString();
-function attachVideo(video, id, autoplay=false) {
-  video.pause();
-  video.poster = poster(id);
-  if (video.getAttribute('src') !== source(id)) {video.src = source(id); video.load();}
-  if (autoplay) video.play().catch(()=>{});
-}
 function setActive(group, selected, attr='aria-selected') {
   group.forEach(button => {const active=button===selected;button.setAttribute(attr,String(active));button.classList.toggle('active',active);if(button.getAttribute('role')==='tab')button.tabIndex=active?0:-1;});
 }
@@ -28,82 +26,95 @@ function setupKeyboardTabs(container) {
   });
 }
 
-// Load and play ambient media only while it is visible. Explicit demos retain native controls.
-const ambientObserver = new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
-  if(isIntersecting && !motionPaused && !document.hidden && !$('#media-dialog').open){
-    if(!target.getAttribute('src'))target.src=target.dataset.src;
-    target.play().catch(()=>{});
-  } else target.pause();
-}),{threshold:.15});
-$$('.ambient').forEach(v=>ambientObserver.observe(v));
-function updateMotionButton(){ $('#motion-toggle').innerHTML=motionPaused?'Resume motion <span>▷</span>':'Pause motion <span>Ⅱ</span>';$('#motion-toggle').setAttribute('aria-pressed',String(motionPaused));}
-updateMotionButton();
-$('#motion-toggle').addEventListener('click',()=>{
-  motionPaused=!motionPaused;updateMotionButton();
-  document.dispatchEvent(new Event('vta-motion-change'));
-  $$('.ambient').forEach(v=>{if(motionPaused)v.pause();else{const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{});}}});
-});
+// Play inline videos while they are in view.
+const visibleAmbientVideos = new Set();
+function syncAmbientVideo(video) {
+  if (!visibleAmbientVideos.has(video) || video.hidden || motionPaused || document.hidden || dialog.open) {
+    video.pause();
+    return;
+  }
+  if (!video.getAttribute('src')) video.src = video.dataset.src;
+  video.play().catch(() => {});
+}
+function selectAmbientVideo(video, id) {
+  video.poster = poster(id);
+  video.dataset.src = source(id);
+  if (video.getAttribute('src') && video.getAttribute('src') !== video.dataset.src) {
+    video.removeAttribute('src');
+    video.load();
+  }
+  syncAmbientVideo(video);
+}
+const ambientObserver = new IntersectionObserver(entries => {
+  entries.forEach(({target, isIntersecting}) => {
+    if (isIntersecting) visibleAmbientVideos.add(target);
+    else visibleAmbientVideos.delete(target);
+    syncAmbientVideo(target);
+  });
+}, {threshold: .15});
+$$('.ambient').forEach(video => ambientObserver.observe(video));
 reducedMotion.addEventListener('change', event => {
-  if (motionPaused !== event.matches) $('#motion-toggle').click();
+  motionPaused = event.matches;
+  document.dispatchEvent(new Event('vta-motion-change'));
+  visibleAmbientVideos.forEach(syncAmbientVideo);
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)$$('video').forEach(v=>v.pause());else if(!motionPaused)$$('.ambient').forEach(v=>{const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)v.play().catch(()=>{});});});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) $$('video').forEach(video => video.pause());
+  else visibleAmbientVideos.forEach(syncAmbientVideo);
+});
 
 // Instruction-following galleries use the user's full-frame curated clips.
-function selectShowcase(id,play=false){
+function selectShowcase(id){
  const entry=data.showcases[id];const buttons=$$('[data-showcase]');setActive(buttons,buttons.find(b=>b.dataset.showcase===id));
  $('#instruction-panel').setAttribute('aria-labelledby',`showcase-tab-${id}`);
  $('#instruction-kind').textContent=entry.kind;$('#instruction-title').textContent=entry.title;$('#instruction-description').textContent=entry.description;$('#instruction-count').textContent=entry.count;
  $('#instruction-expand').dataset.watch=entry.video;$('#instruction-expand').dataset.title=entry.title;
- attachVideo($('#instruction-video'),entry.video,play);
+ selectAmbientVideo($('#instruction-video'),entry.video);
 }
-$$('[data-showcase]').forEach(b=>b.addEventListener('click',()=>selectShowcase(b.dataset.showcase,true)));
-selectShowcase('grasps');
+$$('[data-showcase]').forEach(b=>b.addEventListener('click',()=>selectShowcase(b.dataset.showcase)));
+selectShowcase('tasks');
 
 // Task explorer.
-let activeTask='track';
 $('.demo-nav').innerHTML=data.tasks.map((t,i)=>`<button role="tab" id="task-tab-${t.id}" aria-controls="demo-panel" aria-selected="${i===0}" tabindex="${i===0?0:-1}" class="${i===0?'active':''}" data-task="${t.id}"><span class="task-number">0${i+1}</span><span class="task-name">${t.name}<small>${t.short}</small></span><span class="task-arrow">↗</span></button>`).join('');
 $('.demo-stage').id='demo-panel';$('.demo-stage').setAttribute('role','tabpanel');
-function selectTask(id,play=false){
- const task=data.tasks.find(t=>t.id===id);activeTask=id;
+function selectTask(id){
+ const task=data.tasks.find(t=>t.id===id);
  const buttons=$$('[data-task]');setActive(buttons,buttons.find(b=>b.dataset.task===id));
  $('.demo-stage').setAttribute('aria-labelledby',`task-tab-${id}`);
  $('#demo-count').textContent=`0${data.tasks.indexOf(task)+1} / 05`;
  $('#demo-title').textContent=task.title;$('#demo-description').textContent=task.description;$('#demo-score').innerHTML=`${task.score}<span>%</span>`;
  $('#demo-route').hidden=id!=='track';
  if(id==='track')setActive($$('[data-route]'),$('[data-route="front"]'),'aria-pressed');
- attachVideo($('#demo-video'),task.video,play);
+ selectAmbientVideo($('#demo-video'),task.video);
 }
-$$('[data-task]').forEach(b=>b.addEventListener('click',()=>selectTask(b.dataset.task,true)));
-$$('[data-route]').forEach(b=>b.addEventListener('click',()=>{setActive($$('[data-route]'),b,'aria-pressed');attachVideo($('#demo-video'),`track-${b.dataset.route}`,true);}));
+$$('[data-task]').forEach(b=>b.addEventListener('click',()=>selectTask(b.dataset.task)));
+$$('[data-route]').forEach(b=>b.addEventListener('click',()=>{setActive($$('[data-route]'),b,'aria-pressed');selectAmbientVideo($('#demo-video'),`track-${b.dataset.route}`);}));
 selectTask('track');
 
 // Backbone comparison: linear axes are labeled for the selected metric.
 function renderPrior(metric){
  const maximum=metric==='if'?100:10;
- $('#prior-bars').innerHTML=data.priors.map(row=>{const mean=row[metric].reduce((a,b)=>a+b,0)/8;return `<div class="prior-bar ${row.ours?'ours':''}"><div class="prior-bar-head"><span>${row.name}</span><strong>${mean.toFixed(2)}%</strong></div><div class="prior-track"><i style="width:${mean/maximum*100}%"></i></div></div>`;}).join('')+`<div class="prior-axis"><span>0</span><span>${maximum/2}</span><span>${maximum}%</span></div>`;
- $('#prior-note').textContent=metric==='if'?'Eight-task mean joint IF: the generated video follows the instruction and execution follows the video, judged by GPT-6.1 Sol.':'Eight-task mean task completion after target adaptation. These backbone-transfer results use the same evaluation setting as the paper’s comparison.';
+ $('#prior-bars').innerHTML=data.priors.map((row,index)=>{const mean=row[metric].reduce((a,b)=>a+b,0)/8;return `<div class="prior-bar ${row.ours?'ours':''}" style="--step:${index}"><div class="prior-bar-head"><span>${row.name}</span><strong>${mean.toFixed(2)}%</strong></div><div class="prior-track"><i class="chart-fill" style="--value:${mean/maximum*100}%"></i></div></div>`;}).join('')+`<div class="prior-axis"><span>0</span><span>${maximum/2}</span><span>${maximum}%</span></div>`;
+ $('#prior-note').textContent=metric==='if'?'A trial counts when the generated video follows the instruction and the robot execution follows the video. GPT-6.1 Sol judges both checks. Scores are averaged across eight tasks.':'Eight-task mean task completion after target adaptation. These backbone-transfer results use the same evaluation setting as the paper’s comparison.';
 }
 $$('[data-prior-metric]').forEach(b=>b.addEventListener('click',()=>{setActive($$('[data-prior-metric]'),b,'aria-pressed');renderPrior(b.dataset.priorMetric);}));renderPrior('if');
-let planPlaying=false;
-$('#plan-play').addEventListener('click',()=>{
- planPlaying=!planPlaying;
- $$('[data-plan]').forEach(v=>{if(planPlaying){attachVideo(v,v.dataset.plan);v.currentTime=0;v.play().catch(()=>{});}else v.pause();});
- $('#plan-play').innerHTML=planPlaying?'Pause all three <span>Ⅱ</span>':'Play all three <span>▷</span>';
+const iclReference = $('#icl-reference');
+const iclExecution = $('#icl-execution');
+[iclReference, iclExecution].forEach(video => {
+  video.defaultPlaybackRate = 2;
+  video.playbackRate = 2;
 });
+iclExecution.addEventListener('playing', () => $('.icl-player').classList.add('is-playing'));
+iclExecution.addEventListener('pause', () => $('.icl-player').classList.remove('is-playing'));
 
-// The curated pouring / fruit pairs are uniformly retimed to 10.6 seconds.
-let activeICL='pour';let iclPlaying=false;
-function selectICL(id,play=false){
- activeICL=id;const entry=data.icl[id];const buttons=$$('[data-icl]');setActive(buttons,buttons.find(b=>b.dataset.icl===id));
+function selectICL(id){
+ const entry=data.icl[id];const buttons=$$('[data-icl]');setActive(buttons,buttons.find(b=>b.dataset.icl===id));
  $('#icl-input-label').textContent=entry.label;$('#icl-title').textContent=entry.title;$('#icl-description').textContent=entry.description;
- $('#icl-reference').hidden=!!entry.image;$('#icl-image').hidden=!entry.image;
- if(entry.image){$('#icl-reference').pause();$('#icl-image').src=poster(entry.reference);}else attachVideo($('#icl-reference'),entry.reference,play);
- attachVideo($('#icl-execution'),entry.execution,play);
- iclPlaying=play;updateICLButton();
+ iclReference.hidden=!!entry.image;$('#icl-image').hidden=!entry.image;
+ if(entry.image){iclReference.pause();$('#icl-image').src=poster(entry.reference);}else selectAmbientVideo(iclReference,entry.reference);
+ selectAmbientVideo(iclExecution,entry.execution);
 }
-function updateICLButton(){$('#icl-play').innerHTML=iclPlaying?'Pause the pair <span>Ⅱ</span>':'Play the pair <span>▷</span>';}
-$$('[data-icl]').forEach(b=>b.addEventListener('click',()=>selectICL(b.dataset.icl,true)));
-$('#icl-play').addEventListener('click',()=>{iclPlaying=!iclPlaying;['#icl-reference','#icl-execution'].forEach(sel=>{const v=$(sel);if(v.hidden)return;if(iclPlaying){if(v.ended)v.currentTime=0;v.play().catch(()=>{});}else v.pause();});updateICLButton();});
+$$('[data-icl]').forEach(b=>b.addEventListener('click',()=>selectICL(b.dataset.icl)));
 selectICL('pour');
 
 // Benchmark explorer. Tables remain available alongside the visual comparison.
@@ -119,19 +130,49 @@ function renderBenchmark(id){
 function renderBenchmarkBars(){
  const b=data.benchmarks[activeBenchmark],metric=$('#benchmark-task').value;
  const rows=b.rows.map(r=>({...r,value:metric==='mean'?r.average:r.scores[Number(metric)]})).sort((a,b)=>b.value-a.value);
- $('#benchmark-bars').innerHTML=rows.map(r=>`<div class="benchmark-bar ${r.ours?'ours':''}"><span class="benchmark-name">${r.name}</span><span class="benchmark-track"><i style="width:${r.value}%"></i></span><span class="benchmark-value">${format(r.value)}</span></div>`).join('');
+ const axisMax=activeBenchmark==='dojo'?Math.max(40,Math.ceil(rows[0].value/20)*20):100;
+ const ticks=[0,25,50,75,100].map(position=>`<span style="--tick:${position}%">${axisMax*position/100}</span>`).join('');
+ const columns=rows.map((row,index)=>`
+  <div class="benchmark-column ${row.ours?'ours':''}" role="listitem" style="--value:${row.value/axisMax*100}%;--step:${index}">
+   <span class="benchmark-column-name">${row.name}</span>
+   <span class="benchmark-column-track">
+    <i class="chart-fill" aria-hidden="true"></i>
+    <strong class="benchmark-column-value">${format(row.value)}%</strong>
+   </span>
+  </div>`).join('');
+ $('#benchmark-bars').classList.toggle('has-many-columns',rows.length>5);
+ $('#benchmark-bars').innerHTML=`<div class="benchmark-plot" style="--columns:${rows.length}">
+  <div class="benchmark-ticks" aria-hidden="true">${ticks}</div>
+  <div class="benchmark-columns" role="list">${columns}</div>
+ </div>`;
 }
 $$('[data-benchmark]').forEach(b=>b.addEventListener('click',()=>renderBenchmark(b.dataset.benchmark)));$('#benchmark-task').addEventListener('change',renderBenchmarkBars);renderBenchmark('real');
 $$('[data-result-link]').forEach(a=>a.addEventListener('click',()=>renderBenchmark(a.dataset.resultLink)));
+
+// The selected synthetic trajectory shares one player with its filmstrip.
+const synthTabs=$$('[data-synth]');
+synthTabs.forEach(tab=>tab.addEventListener('click',()=>{
+ const id=tab.dataset.synth;
+ const title=tab.textContent.trim();
+ const video=$('#synth-video');
+ const expand=$('#synth-expand');
+ setActive(synthTabs,tab);
+ $('#synth-panel').setAttribute('aria-labelledby',tab.id);
+ $('#synth-title').textContent=title;
+ expand.dataset.watch=id;
+ expand.dataset.title=`Generated trajectory · ${title}`;
+ video.setAttribute('aria-label',`Generated trajectory: ${title}`);
+ selectAmbientVideo(video,id);
+}));
 $$('[role="tablist"]').forEach(setupKeyboardTabs);
 
 // Accessible full-size video / figure viewer.
-let mediaTrigger=null;const dialog=$('#media-dialog');
+let mediaTrigger=null;
 function openMedia(button,isImage=false){
- mediaTrigger=button;$$('video').forEach(v=>v.pause());planPlaying=false;$('#plan-play').innerHTML='Play all three <span>▷</span>';iclPlaying=false;updateICLButton();
+ mediaTrigger=button;$$('video').forEach(v=>v.pause());
  $('#dialog-title').textContent=button.dataset.title;
  const content=$('#dialog-content');content.replaceChildren();
- if(isImage){const img=new Image();img.src=`assets/images/${button.dataset.image}.webp`;img.alt=button.dataset.title;const link=document.createElement('a');link.href=img.src;link.target='_blank';link.rel='noopener';link.className='figure-original';link.textContent='Open full-resolution figure ↗';content.append(img,link);}
+ if(isImage){const img=new Image();img.src=poster(button.dataset.image);img.alt=button.dataset.title;const link=document.createElement('a');link.href=img.src;link.target='_blank';link.rel='noopener';link.className='figure-original';link.textContent='Open full-resolution figure ↗';content.append(img,link);}
  else{const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=source(button.dataset.watch);v.poster=poster(button.dataset.watch);v.setAttribute('aria-label',button.dataset.title);content.append(v);}
  dialog.showModal();if(!isImage)content.querySelector('video').play().catch(()=>{});
 }
@@ -141,17 +182,22 @@ document.addEventListener('click', event => {
 });$$('[data-image]').forEach(b=>b.addEventListener('click',()=>openMedia(b,true)));
 $('#dialog-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-dialog.addEventListener('close',()=>{$('#dialog-content').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load();});$('#dialog-content').replaceChildren();mediaTrigger?.focus();if(!motionPaused&&!document.hidden)$$('.ambient').forEach(v=>{const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)v.play().catch(()=>{});});});
-
-// Stop off-screen non-ambient media; do not unexpectedly restart it when scrolling back.
-const demoObserver=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(!isIntersecting){target.querySelectorAll('video:not(.ambient)').forEach(v=>v.pause());if(target.classList.contains('icl-player')){iclPlaying=false;updateICLButton();}if(target.classList.contains('plan-triptych')){planPlaying=false;$('#plan-play').innerHTML='Play all three <span>▷</span>';}}}),{threshold:0});
-[$('.demo-stage'),$('.plan-triptych'),$('.icl-player'),$('.instruction-panel')].forEach(el=>demoObserver.observe(el));
+dialog.addEventListener('close',()=>{$('#dialog-content').querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load();});$('#dialog-content').replaceChildren();mediaTrigger?.focus();visibleAmbientVideos.forEach(syncAmbientVideo);});
 
 const menu=$('.menu-toggle');menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');$('#nav-links').classList.toggle('open',open);});
 function closeMenu(){menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');$('#nav-links').classList.remove('open');}
 $$('.nav-links a').forEach(a=>a.addEventListener('click',closeMenu));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();}});
-function updateNavigation(){let active='';$$('.nav-links a').forEach(a=>{if($(a.hash).getBoundingClientRect().top<=180)active=a.hash;});$$('.nav-links a').forEach(a=>a.classList.toggle('active',a.hash===active));}
+function updateNavigation() {
+  const header = $('.nav-shell');
+  header.classList.toggle('is-on-hero', $('.landing').getBoundingClientRect().bottom > header.offsetHeight);
+  const links = $$('.nav-links a');
+  let active = '';
+  links.forEach(link => {
+    if ($(link.hash).getBoundingClientRect().top <= 180) active = link.hash;
+  });
+  links.forEach(link => link.classList.toggle('active', link.hash === active));
+}
 updateNavigation();window.addEventListener('resize',updateNavigation);
 let ticking=false;window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(()=>{const height=document.documentElement.scrollHeight-innerHeight;$('.reading-progress').style.width=`${height>0?scrollY/height*100:0}%`;updateNavigation();ticking=false;});ticking=true;}},{passive:true});
 $('#resource-links').innerHTML=['paper','code'].map(key=>{const label=key==='paper'?'Paper':'Code';const url=window.VTA_RESOURCES[key];if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=`${label} ↗`;return a.outerHTML;}return `<span class="resource-pending">${label}<span>RELEASE FORTHCOMING</span></span>`;}).join('');

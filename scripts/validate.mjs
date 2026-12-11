@@ -6,14 +6,33 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const html=await readFile(path.join(root,'index.html'),'utf8');
 const js=await readFile(path.join(root,'data.js'),'utf8');
 const context={window:{}};vm.runInNewContext(js,context);const data=context.window.VTA_DATA;
-const urls=new Set([...html.matchAll(/(?:src|poster|href)="(assets\/[^"]+)"/g)].map(m=>m[1]));
-for(const t of Object.values(data.showcases||{})){urls.add(`assets/videos/${t.video}.mp4`);urls.add(`assets/images/${t.video}.webp`);}
-for(const t of context.window.VTA_GALLERY){urls.add(`assets/videos/${t.id}.mp4`);urls.add(`assets/images/${t.id}.webp`);}
-for(const t of data.tasks){urls.add(`assets/videos/${t.video}.mp4`);urls.add(`assets/images/${t.video}.webp`);}
-for(const entry of Object.values(data.icl))for(const role of ['reference','execution']){urls.add(`assets/images/${entry[role]}.webp`);if(!(entry.image&&role==='reference'))urls.add(`assets/videos/${entry[role]}.mp4`);}
-for(const m of html.matchAll(/data-watch="([^"]+)"/g)){urls.add(`assets/videos/${m[1]}.mp4`);urls.add(`assets/images/${m[1]}.webp`);}
-for(const m of html.matchAll(/data-image="([^\"]+)"/g))urls.add(`assets/images/${m[1]}.webp`);
-for(const m of html.matchAll(/data-plan="([^"]+)"/g))urls.add(`assets/videos/${m[1]}.mp4`);
+const groups = Object.fromEntries(Object.entries(context.window.VTA_MEDIA_GROUPS)
+  .flatMap(([group, ids]) => ids.map(id => [id, group])));
+const asset = (id, extension) => `assets/${groups[id]}/${id}.${extension}`;
+const urls = new Set([...html.matchAll(/(?:src|poster|href)="(assets\/[^"]+)"/g)].map(match => match[1]));
+for (const entry of [...Object.values(data.showcases), ...data.tasks]) {
+  urls.add(asset(entry.video, 'mp4'));
+  urls.add(asset(entry.video, 'webp'));
+}
+for (const {id} of context.window.VTA_GALLERY) {
+  urls.add(asset(id, 'mp4'));
+  urls.add(asset(id, 'webp'));
+  urls.add(`assets/hero/globe/${id}.mp4`);
+}
+for (const entry of Object.values(data.icl)) {
+  for (const role of ['reference', 'execution']) {
+    urls.add(asset(entry[role], 'webp'));
+    if (!(entry.image && role === 'reference')) urls.add(asset(entry[role], 'mp4'));
+  }
+}
+for (const [, id] of html.matchAll(/data-(?:watch|synth)="([^"]+)"/g)) {
+  urls.add(asset(id, 'mp4'));
+  urls.add(asset(id, 'webp'));
+}
+for (const [, id] of html.matchAll(/data-image="([^"]+)"/g)) urls.add(asset(id, 'webp'));
+for (let index = 0; index < 11; index++) {
+  urls.add(`assets/method/basket/observations/${String(index).padStart(2, '0')}.webp`);
+}
 const missing=[];for(const url of urls)try{await access(path.join(root,url));}catch{missing.push(url);}
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);const duplicateIds=ids.filter((id,i)=>ids.indexOf(id)!==i);
 const links=[...html.matchAll(/href="#([^\"]+)"/g)].map(m=>m[1]);const badAnchors=links.filter(link=>!ids.includes(link));

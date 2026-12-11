@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node server.mjs",
-    "check": "node --check app.js && node --check data.js && node --check experience.js && node scripts/validate.mjs",
+    "check": "node --check app.js && node --check data.js && node --check experience.js && node --check story.js && node scripts/validate.mjs",
     "build": "npm run check && node scripts/build.mjs"
   }
 }

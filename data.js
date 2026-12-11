@@ -53,3 +53,19 @@ window.VTA_GALLERY = [
   { id: 'synth-apple-basket', title: 'Move an apple into a basket', category: 'generated' },
   { id: 'synth-apple-small-bowl', title: 'Place an apple in a small bowl', category: 'generated' }
 ];
+
+// Canonical published locations for shared video, poster, and figure IDs.
+window.VTA_MEDIA_GROUPS = {
+  "hero/legacy":["hero-instruction-following", "hero-multimodal-icl", "hero-synthetic-data"],
+  "hero":["hero-deep-space", "imagine-the-world"],
+  "brand":["seed-logo", "seed-mark"],
+  "demos/instruction":["instruction-grasps", "instruction-grasp-placement", "instruction-tasks", "grasp-bimanual", "grasp-left-low", "grasp-right-rim", "grasp-right-side"],
+  "demos/in-context":["comic-execution", "comic-reference", "dog-execution", "dog-reference", "fox-execution", "fox-reference", "pickup-execution", "pickup-reference", "pour-execution", "pour-reference"],
+  "results/real-robot":["cover-cube", "cube-to-cup", "cup-to-basket", "general-pnp", "route-around", "route-over", "track-above", "track-front", "transfer"],
+  "results/video-priors":["backbone_transfer", "plan-blurry", "plan-correct", "plan-wrong"],
+  "learning/reward":["rl-execution", "rl-execution-multiview", "rl-plan"],
+  "learning/synthesis":["synth-apple-basket", "synth-apple-small-bowl", "synth-apple", "synth-cup", "synth-fruit-plate", "synth-plate", "synth-toast-alt", "synth-toast", "data_engine"],
+  "method/architecture":["pipeline"],
+  "method/reward-reference":["obs-ego", "obs-left", "obs-right", "plan-frame-1", "plan-frame-2", "plan-frame-3"],
+  "research":["teaser"]
+};

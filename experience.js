@@ -1,136 +1,56 @@
 'use strict';
 
-const gallery = window.VTA_GALLERY;
-const mediaCategories = {
-  robot: 'Real robot',
-  generated: 'Generated video',
-  reference: 'In-context robot execution'
-};
-
-function setupGallery() {
-  const grid = $('#gallery-grid');
-  const more = $('#gallery-more');
-  const filters = $$('[data-gallery-filter]');
-  const pageSize = 9;
-  let selected = 'all';
-  let limit = pageSize;
-  let preview;
-
-  function stopPreview() {
-    if (!preview) return;
-    const video = preview;
-    preview = null;
-    video.pause();
-    video.classList.remove('is-playing');
-  }
-
-  function makeCard(entry) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'gallery-card';
-    button.dataset.watch = entry.id;
-    button.dataset.title = entry.title + ' · ' + mediaCategories[entry.category];
-    button.setAttribute('aria-label', 'Play ' + button.dataset.title);
-    button.innerHTML = '<span class="gallery-media"><img alt="" loading="lazy" decoding="async"><span class="gallery-play" aria-hidden="true">▷</span></span><span class="gallery-meta"><small></small><strong></strong></span>';
-    button.querySelector('img').src = poster(entry.id);
-    button.querySelector('small').textContent = mediaCategories[entry.category];
-    button.querySelector('strong').textContent = entry.title;
-
-    button.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse' || motionPaused || dialog.open) return;
-      stopPreview();
-      let video = button.querySelector('video');
-      if (!video) {
-        video = document.createElement('video');
-        video.setAttribute('aria-hidden', 'true');
-        video.muted = true;
-        video.loop = true;
-        video.playsInline = true;
-        video.preload = 'none';
-        video.src = source(entry.id);
-        button.querySelector('.gallery-media').append(video);
-      }
-      preview = video;
-      video.play().then(() => {
-        if (preview === video) video.classList.add('is-playing');
-      }).catch(() => {});
-    });
-    button.addEventListener('pointerleave', stopPreview);
-    button.addEventListener('click', stopPreview);
-    return button;
-  }
-
-  function render(append = false) {
-    const entries = selected === 'all' ? gallery : gallery.filter(entry => entry.category === selected);
-    const offset = append ? grid.children.length : 0;
-    if (!append) {
-      stopPreview();
-      grid.replaceChildren();
-    }
-    grid.append(...entries.slice(offset, limit).map(makeCard));
-    $('#gallery-count').textContent = entries.length > limit
-      ? 'Showing ' + limit + ' of ' + entries.length
-      : entries.length + ' videos';
-    more.hidden = limit >= entries.length;
-    if (append) grid.children[offset]?.focus({preventScroll: true});
-  }
-
-  filters.forEach(button => button.addEventListener('click', () => {
-    selected = button.dataset.galleryFilter;
-    limit = pageSize;
-    setActive(filters, button, 'aria-pressed');
-    render();
-  }));
-  more.addEventListener('click', () => {
-    limit += pageSize;
-    render(true);
-  });
-  document.addEventListener('vta-motion-change', stopPreview);
-  document.addEventListener('visibilitychange', stopPreview);
-  render();
-}
-
-function createWebGLGlobe(canvas) {
+function createWebGLGlobe(canvas, grid) {
   const gl = canvas.getContext('webgl', {alpha: true, antialias: false, powerPreference: 'low-power'});
   if (!gl) return;
 
   const vertexSource = 'attribute vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }';
   const fragmentSource = `
-    precision mediump float;
+    precision highp float;
     uniform vec2 resolution;
     uniform float angle;
     uniform sampler2D atlas;
+
+    const vec3 blue = vec3(0.58, 0.77, 1.0);
+    const float cameraDistance = ${grid.cameraDistance.toFixed(1)};
+
+    vec4 sampleSurface(vec3 point) {
+      vec3 tilted = vec3(0.954 * point.x - 0.300 * point.y, 0.300 * point.x + 0.954 * point.y, point.z);
+      vec3 axis = vec3(tilted.x, 0.981 * tilted.y + 0.195 * tilted.z, 0.981 * tilted.z - 0.195 * tilted.y);
+      float latitude = asin(clamp(axis.y, -1.0, 1.0));
+      float longitude = atan(axis.x, axis.z) + angle;
+      vec2 uv = vec2(fract(0.5 + longitude / 6.283185), clamp(0.5 - latitude / 3.141593, 0.001, 0.999));
+      return texture2D(atlas, uv);
+    }
 
     void main() {
       vec2 p = (2.0 * gl_FragCoord.xy - resolution) / min(resolution.x, resolution.y);
       vec2 disk = (p - vec2(0.0, -0.055)) / 0.86;
       float r = length(disk);
-      vec3 teal = vec3(0.60, 0.86, 0.79);
       if (r >= 1.0) {
-        float glow = exp(-13.0 * (r - 1.0)) * 0.17;
-        gl_FragColor = vec4(teal * glow, glow);
+        float glow = exp(-13.0 * (r - 1.0)) * 0.12 * (1.0 - smoothstep(1.02, 1.095, r));
+        gl_FragColor = vec4(blue * glow, glow);
         return;
       }
-      vec3 n = vec3(disk, sqrt(max(0.0, 1.0 - r * r)));
-      vec3 tilted = vec3(0.954 * n.x - 0.300 * n.y, 0.300 * n.x + 0.954 * n.y, n.z);
-      vec3 axis = vec3(tilted.x, 0.981 * tilted.y + 0.195 * tilted.z, 0.981 * tilted.z - 0.195 * tilted.y);
-      float latitude = asin(clamp(axis.y, -1.0, 1.0));
-      float longitude = atan(axis.x, axis.z) + angle;
-      vec2 uv = vec2(fract(0.5 + longitude / 6.283185), clamp(0.5 - latitude / 3.141593, 0.001, 0.999));
-      vec2 count = vec2(8.0, 5.0);
-      vec2 tile = fract(uv * count);
-      vec2 cell = floor(uv * count);
-      vec2 safeUv = (cell + clamp(tile, 0.01, 0.99)) / count;
-      vec3 image = texture2D(atlas, safeUv).rgb;
-      float line = min(min(tile.x, 1.0 - tile.x), min(tile.y, 1.0 - tile.y));
-      float film = smoothstep(0.007, 0.025, line);
-      vec3 tint = mod(cell.x + cell.y, 2.0) < 1.0 ? teal : vec3(0.94, 0.63, 0.46);
-      vec3 cellColor = mix(tint * 0.43, image, film);
-      float light = dot(n, normalize(vec3(-0.48, 0.55, 0.86)));
-      cellColor *= 0.48 + 0.57 * max(0.0, light);
-      cellColor = mix(cellColor, teal, pow(r, 5.8) * 0.24 + 0.04);
-      cellColor += teal * smoothstep(0.976, 1.0, r) * 0.22;
-      gl_FragColor = vec4(cellColor, 1.0);
+
+      // A ray samples the near and far sides separately, with the rear cards visible through the gaps.
+      float lens = sqrt(cameraDistance * cameraDistance - 1.0);
+      vec3 eye = vec3(0.0, 0.0, cameraDistance);
+      vec3 ray = vec3(disk, -lens);
+      float offset = sqrt(max(0.0, 1.0 - r * r));
+      float divisor = dot(ray, ray);
+      vec3 nearPoint = eye + ray * (lens * (cameraDistance - offset) / divisor);
+      vec3 farPoint = eye + ray * (lens * (cameraDistance + offset) / divisor);
+      vec4 nearCard = sampleSurface(nearPoint);
+      vec4 farCard = sampleSurface(farPoint);
+      float light = max(0.0, dot(nearPoint, normalize(vec3(-0.44, 0.5, 0.86))));
+      vec3 nearColor = nearCard.rgb * (0.66 + 0.34 * light);
+      vec3 farColor = mix(farCard.rgb, blue * 0.55, 0.39);
+      float nearAlpha = nearCard.a;
+      float farAlpha = farCard.a * 0.42 * (1.0 - nearAlpha);
+      float rim = smoothstep(0.96, 1.0, r) * 0.12 * (1.0 - nearAlpha - farAlpha);
+      gl_FragColor = vec4(nearColor * nearAlpha + farColor * farAlpha + blue * rim,
+                          nearAlpha + farAlpha + rim);
     }`;
   const program = gl.createProgram();
   function compile(type, code) {
@@ -167,6 +87,7 @@ function createWebGLGlobe(canvas) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.uniform1i(gl.getUniformLocation(program, 'atlas'), 0);
+  let textureReady = false;
 
   return {
     resize() {
@@ -174,20 +95,29 @@ function createWebGLGlobe(canvas) {
       gl.uniform2f(resolution, canvas.width, canvas.height);
     },
     draw(atlas, angle, atlasUpdated) {
-      if (atlasUpdated) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+      if (!textureReady) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+        textureReady = true;
+      } else if (atlasUpdated) {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+      }
       gl.uniform1f(angleUniform, angle);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   };
 }
 
-function createLocalGlobe(canvas, tileWidth, tileHeight) {
+function createLocalGlobe(canvas, grid) {
   const context = canvas.getContext('2d');
   if (!context) return;
+  const farSide = document.createElement('canvas');
+  const farContext = farSide.getContext('2d');
+  const lens = Math.sqrt(grid.cameraDistance ** 2 - 1);
 
   // Subdivide each clip to curve it around the sphere without reading media pixels.
-  const columns = 8 * 4;
-  const rows = 5 * 4;
+  const subdivisions = 3;
+  const columns = grid.columns * subdivisions;
+  const rows = grid.rows * subdivisions;
   const parallels = Array.from({length: rows + 1}, (_, row) => {
     const latitude = (0.5 - row / rows) * Math.PI;
     return {y: Math.sin(latitude), radius: Math.cos(latitude)};
@@ -199,25 +129,29 @@ function createLocalGlobe(canvas, tileWidth, tileHeight) {
   let radius;
 
   function resize() {
+    farSide.width = canvas.width;
+    farSide.height = canvas.height;
     centerX = canvas.width / 2;
     centerY = canvas.height / 2 + Math.min(canvas.width, canvas.height) * 0.0275;
     radius = Math.min(canvas.width, canvas.height) * 0.43;
-    glow = context.createRadialGradient(centerX, centerY, radius * 0.91, centerX, centerY, radius * 1.23);
-    glow.addColorStop(0, '#9adac84a');
-    glow.addColorStop(1, '#9adac800');
+    glow = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius * 1.09);
+    glow.addColorStop(0, '#96c7ff00');
+    glow.addColorStop(0.82, '#96c7ff00');
+    glow.addColorStop(0.92, '#96c7ff2f');
+    glow.addColorStop(1, '#96c7ff00');
     shading = context.createRadialGradient(
       centerX - radius * 0.27, centerY - radius * 0.27, radius * 0.15,
       centerX, centerY, radius
     );
-    shading.addColorStop(0, '#a9ddc914');
-    shading.addColorStop(0.72, '#14222423');
-    shading.addColorStop(0.97, '#1422249c');
-    shading.addColorStop(1, '#9adac87d');
+    shading.addColorStop(0, '#b4cbff00');
+    shading.addColorStop(0.88, '#9ec7ff00');
+    shading.addColorStop(1, '#9ec7ff30');
   }
 
   function drawTriangle(atlas, a, b, c) {
     const winding = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-    if (winding < 0.05 || Math.max(a.z, b.z, c.z) <= 0) return;
+    if (Math.abs(winding) < 0.05) return;
+    const target = winding > 0 ? context : farContext;
     const u1 = b.u - a.u;
     const v1 = b.v - a.v;
     const u2 = c.u - a.u;
@@ -231,20 +165,20 @@ function createLocalGlobe(canvas, tileWidth, tileHeight) {
     const meanX = (a.x + b.x + c.x) / 3;
     const meanY = (a.y + b.y + c.y) / 3;
     const overlap = 1.055;
-    context.save();
-    context.beginPath();
-    context.moveTo(meanX + (a.x - meanX) * overlap, meanY + (a.y - meanY) * overlap);
-    context.lineTo(meanX + (b.x - meanX) * overlap, meanY + (b.y - meanY) * overlap);
-    context.lineTo(meanX + (c.x - meanX) * overlap, meanY + (c.y - meanY) * overlap);
-    context.closePath();
-    context.clip();
-    context.transform(xx, yx, xy, yy, a.x - xx * a.u - xy * a.v, a.y - yx * a.u - yy * a.v);
+    target.save();
+    target.beginPath();
+    target.moveTo(meanX + (a.x - meanX) * overlap, meanY + (a.y - meanY) * overlap);
+    target.lineTo(meanX + (b.x - meanX) * overlap, meanY + (b.y - meanY) * overlap);
+    target.lineTo(meanX + (c.x - meanX) * overlap, meanY + (c.y - meanY) * overlap);
+    target.closePath();
+    target.clip();
+    target.transform(xx, yx, xy, yy, a.x - xx * a.u - xy * a.v, a.y - yx * a.u - yy * a.v);
     const left = Math.max(0, Math.min(a.u, b.u, c.u) - 2);
     const top = Math.max(0, Math.min(a.v, b.v, c.v) - 2);
     const width = Math.min(atlas.width, Math.max(a.u, b.u, c.u) + 2) - left;
     const height = Math.min(atlas.height, Math.max(a.v, b.v, c.v) + 2) - top;
-    context.drawImage(atlas, left, top, width, height, left, top, width, height);
-    context.restore();
+    target.drawImage(atlas, left, top, width, height, left, top, width, height);
+    target.restore();
   }
 
   function draw(atlas, angle) {
@@ -257,24 +191,18 @@ function createLocalGlobe(canvas, tileWidth, tileHeight) {
       const x = parallel.radius * meridian.x;
       const axisZ = parallel.radius * meridian.z;
       const y = 0.981 * parallel.y - 0.195 * axisZ;
+      const z = 0.195 * parallel.y + 0.981 * axisZ;
+      const projectedRadius = radius * lens / (grid.cameraDistance - z);
       return {
-        x: centerX + radius * (0.954 * x + 0.300 * y),
-        y: centerY - radius * (-0.300 * x + 0.954 * y),
-        z: 0.195 * parallel.y + 0.981 * axisZ,
-        u: column * tileWidth / 4,
-        v: row * tileHeight / 4
+        x: centerX + projectedRadius * (0.954 * x + 0.300 * y),
+        y: centerY - projectedRadius * (-0.300 * x + 0.954 * y),
+        u: column * grid.tileWidth / subdivisions,
+        v: row * grid.tileHeight / subdivisions
       };
     }));
 
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = glow;
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.save();
-    context.beginPath();
-    context.arc(centerX, centerY, radius, 0, Math.PI * 2);
-    context.clip();
-    context.fillStyle = '#253b3c';
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    farContext.clearRect(0, 0, canvas.width, canvas.height);
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
         const a = points[row][column];
@@ -285,9 +213,78 @@ function createLocalGlobe(canvas, tileWidth, tileHeight) {
         drawTriangle(atlas, a, d, c);
       }
     }
-    context.fillStyle = shading;
+    context.save();
+    context.globalCompositeOperation = 'destination-over';
+    context.globalAlpha = 0.42;
+    context.drawImage(farSide, 0, 0);
+    context.globalAlpha = 1;
+    context.fillStyle = glow;
     context.fillRect(0, 0, canvas.width, canvas.height);
+    context.globalCompositeOperation = 'source-over';
+    context.beginPath();
+    context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    context.fillStyle = shading;
+    context.fill();
     context.restore();
+  }
+  return {resize, draw};
+}
+
+function setupGlobeOrbits(stage) {
+  const layer = stage.querySelector('.globe-orbits');
+  const paths = [
+    {major: 1.23, minor: 0.32, tilt: -0.30, period: 13, starts: [0.10, 2.04, 3.45]},
+    {major: 1.30, minor: 0.40, tilt: 0.39, period: 20, starts: [0.92, 2.42, 5.93]},
+    {major: 1.20, minor: 0.24, tilt: -0.91, period: 17, starts: [0.42, 3.35, 5.07]}
+  ];
+  const tracks = paths.map(path => {
+    const ring = document.createElement('i');
+    ring.className = 'globe-orbit';
+    layer.appendChild(ring);
+    return {...path, ring, cos: Math.cos(path.tilt), sin: Math.sin(path.tilt)};
+  });
+  const colors = ['#66dbff', '#ca9bff', '#ffb583', '#77e9cb', '#80aaff', '#ff8db7', '#ffdc8d', '#88ddff', '#bdadff'];
+  const sparks = tracks.flatMap((track, index) => track.starts.map((phase, item) => {
+    const element = document.createElement('i');
+    element.className = 'globe-orbit-spark';
+    element.style.setProperty('--spark-size', (item % 2 ? 3 : 4) + 'px');
+    element.style.setProperty('--spark-color', colors[index * track.starts.length + item]);
+    layer.appendChild(element);
+    return {element, track, phase};
+  }));
+  let centerX = 0;
+  let centerY = 0;
+  let radius = 0;
+
+  function resize(width, height) {
+    const side = Math.min(width, height);
+    centerX = width / 2;
+    centerY = height / 2 + side * 0.0275;
+    radius = side * 0.43;
+    tracks.forEach(({ring, major, minor, tilt}) => {
+      ring.style.width = 2 * radius * major + 'px';
+      ring.style.height = 2 * radius * minor + 'px';
+      ring.style.transform = 'translate(' + centerX + 'px,' + centerY + 'px) translate(-50%,-50%) rotate(' + tilt + 'rad)';
+    });
+  }
+
+  function draw(seconds) {
+    for (const {element, track, phase} of sparks) {
+      const angle = phase + seconds * 2 * Math.PI / track.period;
+      const depth = Math.sin(angle);
+      const horizontal = Math.cos(angle);
+      const x = radius * track.major * horizontal;
+      const y = radius * track.minor * depth;
+      const screenX = centerX + x * track.cos - y * track.sin;
+      const screenY = centerY + x * track.sin + y * track.cos;
+      const dx = -track.major * depth;
+      const dy = track.minor * horizontal;
+      const heading = Math.atan2(dx * track.sin + dy * track.cos, dx * track.cos - dy * track.sin);
+      const scale = 0.85 + 0.15 * depth;
+      element.style.zIndex = depth < 0 ? '0' : '2';
+      element.style.opacity = 0.79 + 0.21 * depth;
+      element.style.transform = 'translate(' + screenX + 'px,' + screenY + 'px) translate(-50%,-50%) rotate(' + heading + 'rad) scale(' + scale + ')';
+    }
   }
   return {resize, draw};
 }
@@ -295,39 +292,54 @@ function createLocalGlobe(canvas, tileWidth, tileHeight) {
 function setupGlobe() {
   let canvas = $('#film-globe');
   const stage = $('#globe-stage');
-  const tileWidth = 144;
-  const tileHeight = 94;
+  const compact = matchMedia('(max-width: 760px)').matches;
+  const grid = {
+    columns: 12, rows: 7,
+    tileWidth: compact ? 176 : 256,
+    tileHeight: compact ? 120 : 174,
+    cameraDistance: 4.8
+  };
+  const {columns, rows, tileWidth, tileHeight} = grid;
+  const gutterX = Math.round(tileWidth * 0.027);
+  const gutterY = Math.round(tileHeight * 0.033);
+  const cardWidth = tileWidth - 2 * gutterX;
+  const cardHeight = tileHeight - 2 * gutterY;
   // file:// media can be displayed by Canvas 2D but cannot be uploaded as a WebGL texture.
-  let renderer = location.protocol === 'file:' ? null : createWebGLGlobe(canvas);
+  let renderer = location.protocol === 'file:' ? null : createWebGLGlobe(canvas, grid);
   const useCanvas2D = !renderer;
   if (useCanvas2D) {
     const freshCanvas = canvas.cloneNode();
     canvas.replaceWith(freshCanvas);
     canvas = freshCanvas;
-    renderer = createLocalGlobe(canvas, tileWidth, tileHeight);
+    renderer = createLocalGlobe(canvas, grid);
   }
   if (!renderer) return;
 
+  const orbits = setupGlobeOrbits(stage);
   const atlas = document.createElement('canvas');
-  atlas.width = tileWidth * 8;
-  atlas.height = tileHeight * 5;
+  atlas.width = tileWidth * columns;
+  atlas.height = tileHeight * rows;
   const atlasContext = atlas.getContext('2d');
-  const globeEntries = gallery.filter(entry => entry.category !== 'reference');
-  const globeCategories = ['robot', 'generated'].map(category => globeEntries.filter(entry => entry.category === category));
+  atlasContext.imageSmoothingQuality = 'high';
+  const globeCategories = [
+    window.VTA_GALLERY.filter(entry => entry.category !== 'generated'),
+    window.VTA_GALLERY.filter(entry => entry.category === 'generated')
+  ];
   const tileOffsets = [0, 0];
-  const tiles = Array.from({length: 40}, (_, i) => {
-    const category = (i + Math.floor(i / 8)) % 2;
+  const tiles = Array.from({length: columns * rows}, (_, i) => {
+    const category = (i + Math.floor(i / columns)) % 2;
     const entries = globeCategories[category];
     return entries[tileOffsets[category]++ % entries.length];
   });
-  const liveClips = ['route-over', 'cover-cube', 'general-pnp', 'synth-toast', 'synth-cup', 'synth-apple'];
-  const media = new Map(globeEntries.map(entry => [entry.id, {still: new Image(), clip: null}]));
+  const media = new Map(window.VTA_GALLERY.map(entry => [entry.id, {still: new Image(), clip: null}]));
   let seen = false;
   let angle = 0.24;
+  let orbitalSeconds = 0;
   let frame = 0;
   let lastFrame = 0;
   let lastUpload = 0;
   let atlasDirty = true;
+  let settledPosters = 0;
   let contextLost = false;
   let drag = null;
 
@@ -343,40 +355,34 @@ function setupGlobe() {
       frame = requestAnimationFrame(draw);
       return;
     }
-    if (active && lastFrame && !drag) angle = (angle + Math.min(60, elapsed - lastFrame) * 0.00022) % (Math.PI * 2);
+    if (active && lastFrame) {
+      const step = Math.min(60, elapsed - lastFrame);
+      if (!drag) angle = (angle + step * 0.00022) % (Math.PI * 2);
+      orbitalSeconds += step / 1000;
+    }
     lastFrame = active ? elapsed : 0;
     const upload = atlasDirty || (active && elapsed - lastUpload > 75);
     if (upload) {
-      const previousUpload = lastUpload;
       lastUpload = elapsed;
       atlasDirty = false;
+      atlasContext.clearRect(0, 0, atlas.width, atlas.height);
       tiles.forEach(({id}, index) => {
         const {still, clip} = media.get(id);
         const picture = active && clip?.readyState >= 2 ? clip : still;
         const width = picture.videoWidth || picture.naturalWidth;
         const height = picture.videoHeight || picture.naturalHeight;
-        const x = (index % 8) * tileWidth;
-        const y = Math.floor(index / 8) * tileHeight;
-        if (!width || !height) {
-          if (!previousUpload) {
-            atlasContext.fillStyle = index % 2 ? '#274542' : '#6d6255';
-            atlasContext.fillRect(x, y, tileWidth, tileHeight);
-          }
-          return;
-        }
-        const scale = Math.max(tileWidth / width, tileHeight / height);
-        const cropWidth = tileWidth / scale;
-        const cropHeight = tileHeight / scale;
-        atlasContext.drawImage(picture, (width - cropWidth) / 2, (height - cropHeight) / 2, cropWidth, cropHeight, x, y, tileWidth, tileHeight);
-        if (useCanvas2D) {
-          atlasContext.strokeStyle = index % 2 === Math.floor(index / 8) % 2 ? '#416862' : '#aa7961';
-          atlasContext.lineWidth = 2;
-          atlasContext.strokeRect(x + 1, y + 1, tileWidth - 2, tileHeight - 2);
-        }
+        if (!width || !height) return;
+        const x = (index % columns) * tileWidth + gutterX;
+        const y = Math.floor(index / columns) * tileHeight + gutterY;
+        const scale = Math.max(cardWidth / width, cardHeight / height);
+        const cropWidth = cardWidth / scale;
+        const cropHeight = cardHeight / scale;
+        atlasContext.drawImage(picture, (width - cropWidth) / 2, (height - cropHeight) / 2, cropWidth, cropHeight, x, y, cardWidth, cardHeight);
       });
-      if ([...media.values()].some(({still}) => still.naturalWidth)) stage.classList.add('is-rendered');
+      if (settledPosters === media.size) stage.classList.add('is-rendered');
     }
     renderer.draw(atlas, angle, upload);
+    orbits.draw(orbitalSeconds);
     if (active) frame = requestAnimationFrame(draw);
   }
 
@@ -386,15 +392,14 @@ function setupGlobe() {
 
   function syncPlayback() {
     const active = canAnimate();
-    liveClips.forEach(id => {
-      const entry = media.get(id);
+    media.forEach((entry, id) => {
       if (active && !entry.clip) {
         const clip = document.createElement('video');
         clip.preload = 'none';
         clip.muted = true;
         clip.playsInline = true;
         clip.loop = true;
-        clip.src = source(id);
+        clip.src = 'assets/hero/globe/' + id + '.mp4';
         entry.clip = clip;
       }
       if (active) entry.clip.play().catch(() => {});
@@ -404,18 +409,22 @@ function setupGlobe() {
   }
 
   media.forEach(({still}, id) => {
-    still.addEventListener('load', () => {
+    const finishPoster = () => {
+      settledPosters++;
       atlasDirty = true;
       requestDraw();
-    });
+    };
+    still.addEventListener('load', finishPoster, {once: true});
+    still.addEventListener('error', finishPoster, {once: true});
     still.src = poster(id);
   });
   new ResizeObserver(() => {
     const {width, height} = canvas.getBoundingClientRect();
-    const scale = Math.min(devicePixelRatio, 1.5, 900 / Math.max(width, height));
+    const scale = Math.min(devicePixelRatio, 2.5, 1440 / Math.max(width, height));
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     renderer.resize();
+    orbits.resize(width, height);
     requestDraw();
   }).observe(canvas);
   new IntersectionObserver(([entry]) => {
@@ -446,165 +455,118 @@ function setupGlobe() {
   new MutationObserver(syncPlayback).observe(dialog, {attributeFilter: ['open']});
 }
 
-function setupFlow() {
-  const board = $('#flow-board');
-  const map = $('#flow-map');
-  const svg = map.querySelector('svg');
-  const controls = $$('[data-flow-phase]');
-  const play = $('#flow-play');
-  const description = $('#flow-description');
-  const nodes = Object.fromEntries($$('[data-flow-node]').map(node => [node.dataset.flowNode, node]));
-  const descriptions = {
-    plan: 'At a semantic boundary, the Video Expert imagines an event from the instruction and ego view. The IDM compiles it into reusable plan memory.',
-    feedback: 'The VLA reads the same plan memory with fresh ego and wrist views, sends an action chunk, then observes the scene again at 15 Hz.'
-  };
-  const routes = [
-    {from: 'input', to: 'video', phase: 'plan'},
-    {from: 'video', to: 'memory', phase: 'plan'},
-    {from: 'memory', to: 'control', phase: 'plan', shared: true},
-    {from: 'control', to: 'output', phase: 'feedback'},
-    {from: 'output', to: 'observations', phase: 'feedback', loop: true},
-    {from: 'observations', to: 'control', phase: 'feedback', loop: true}
-  ];
-  let phase = 'plan';
-  let autoplay = !motionPaused;
-  let visible = false;
-  let switchedAt = 0;
+function setupStarEffects() {
+  const shower = $('.meteor-shower');
+  new IntersectionObserver(([entry]) => {
+    shower.classList.toggle('is-visible', entry.isIntersecting);
+  }).observe(shower);
+
+  const canvas = $('#pointer-stardust');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const stars = [];
   let frame = 0;
+  let lastPoint = null;
 
-  function svgElement(tag, attributes) {
-    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-    return element;
+  function resize() {
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = Math.round(innerWidth * scale);
+    canvas.height = Math.round(innerHeight * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
   }
 
-  const defs = svgElement('defs', {});
-  for (const key of ['plan', 'feedback']) {
-    const marker = svgElement('marker', {id: 'flow-arrow-' + key, markerWidth: 8, markerHeight: 8, refX: 6, refY: 4, orient: 'auto', markerUnits: 'userSpaceOnUse'});
-    marker.append(svgElement('path', {d: 'M1 1 L6 4 L1 7', fill: 'none', stroke: 'var(--' + key + ')', 'stroke-width': 1.2}));
-    defs.append(marker);
-  }
-  svg.append(defs);
-  routes.forEach(route => {
-    route.line = svgElement('path', {class: 'flow-wire ' + route.phase, 'marker-end': 'url(#flow-arrow-' + route.phase + ')'});
-    route.packet = svgElement('circle', {class: 'flow-packet ' + route.phase, r: 3.1, visibility: 'hidden'});
-    svg.append(route.line, route.packet);
-  });
-
-  function redraw() {
-    const bounds = map.getBoundingClientRect();
-    const stacked = matchMedia('(max-width: 760px)').matches;
-    const positions = Object.fromEntries(Object.entries(nodes).map(([key, node]) => {
-      const box = node.getBoundingClientRect();
-      return [key, {left: box.left - bounds.left, right: box.right - bounds.left, top: box.top - bounds.top, bottom: box.bottom - bounds.top, x: (box.left + box.right) / 2 - bounds.left, y: (box.top + box.bottom) / 2 - bounds.top}];
-    }));
-    svg.setAttribute('viewBox', '0 0 ' + bounds.width + ' ' + bounds.height);
-    routes.forEach(route => {
-      const start = positions[route.from];
-      const end = positions[route.to];
-      let d;
-      if (stacked && route.from === 'observations') {
-        const side = bounds.width - 11;
-        d = ['M', start.right, start.y, 'C', side, start.y, side, start.y, side, start.y - 17,
-          'L', side, end.y + 17, 'Q', side, end.y, end.right + 2, end.y].join(' ');
-      } else if (stacked) {
-        d = ['M', start.x, start.bottom, 'L', end.x, end.top - 2].join(' ');
-      } else if (route.loop) {
-        const fromObservation = route.from === 'observations';
-        const x = fromObservation ? Math.min(start.x, end.x + 18) : start.x;
-        const targetX = fromObservation ? end.x : end.right - 31;
-        const y = fromObservation ? start.top : start.bottom;
-        const targetY = fromObservation ? end.bottom + 2 : end.top - 2;
-        const middle = (y + targetY) / 2;
-        d = ['M', x, y, 'C', x, middle, targetX, middle, targetX, targetY].join(' ');
-      } else {
-        d = ['M', start.right, start.y, 'L', end.left - 2, end.y].join(' ');
-      }
-      route.line.setAttribute('d', d);
-      route.length = route.line.getTotalLength();
+  function addStar(x, y, bornAt) {
+    stars.push({
+      x: x + (Math.random() - 0.5) * 8,
+      y: y + (Math.random() - 0.5) * 8,
+      drift: (Math.random() - 0.5) * 13,
+      rise: 5 + Math.random() * 12,
+      radius: 1.2 + Math.random() * 2.4,
+      life: 290 + Math.random() * 250,
+      bornAt
     });
-  }
-
-  function setPhase(next) {
-    phase = next;
-    switchedAt = 0;
-    board.dataset.phase = phase;
-    description.textContent = descriptions[phase];
-    setActive(controls, controls.find(button => button.dataset.flowPhase === phase), 'aria-pressed');
-    const activeNodes = new Set();
-    routes.forEach(route => {
-      const active = route.phase === phase || route.shared;
-      route.line.classList.toggle('is-active', active);
-      if (active) {
-        activeNodes.add(route.from);
-        activeNodes.add(route.to);
-      }
-    });
-    Object.entries(nodes).forEach(([id, node]) => node.classList.toggle('is-active', activeNodes.has(id)));
-  }
-
-  function shouldAnimate() {
-    return visible && !motionPaused && !document.hidden && !dialog.open;
+    if (stars.length > 48) stars.shift();
   }
 
   function draw(now) {
     frame = 0;
-    if (!shouldAnimate()) return;
-    if (!switchedAt) switchedAt = now;
-    if (autoplay && now - switchedAt > 4800) {
-      setPhase(phase === 'plan' ? 'feedback' : 'plan');
-      switchedAt = now;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    while (stars.length && now - stars[0].bornAt > 540) stars.shift();
+    for (const star of stars) {
+      const progress = (now - star.bornAt) / star.life;
+      if (progress >= 1) continue;
+      const x = star.x + progress * star.drift;
+      const y = star.y - progress * star.rise;
+      const radius = star.radius * (1 - progress * 0.58);
+      ctx.globalAlpha = (1 - progress) ** 1.6;
+      ctx.fillStyle = '#ecf6ff';
+      ctx.strokeStyle = '#478fe9';
+      ctx.lineWidth = 0.72;
+      ctx.shadowColor = '#7dbbff';
+      ctx.shadowBlur = 4;
+      ctx.beginPath();
+      ctx.moveTo(x, y - radius * 1.45);
+      ctx.lineTo(x + radius * 0.30, y - radius * 0.33);
+      ctx.lineTo(x + radius, y);
+      ctx.lineTo(x + radius * 0.30, y + radius * 0.33);
+      ctx.lineTo(x, y + radius * 1.45);
+      ctx.lineTo(x - radius * 0.30, y + radius * 0.33);
+      ctx.lineTo(x - radius, y);
+      ctx.lineTo(x - radius * 0.30, y - radius * 0.33);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
     }
-    routes.forEach((route, index) => {
-      const active = route.phase === phase && route.length;
-      route.packet.setAttribute('visibility', active ? 'visible' : 'hidden');
-      if (!active) return;
-      const cycle = phase === 'plan' ? 2550 : 1950;
-      const progress = ((now - switchedAt + cycle - index * 140 % cycle) % cycle) / cycle;
-      const point = route.line.getPointAtLength(route.length * progress);
-      route.packet.setAttribute('cx', point.x);
-      route.packet.setAttribute('cy', point.y);
-    });
-    frame = requestAnimationFrame(draw);
+    if (stars.length) frame = requestAnimationFrame(draw);
   }
 
-  function syncAnimation() {
-    play.setAttribute('aria-pressed', String(autoplay && !motionPaused));
-    play.innerHTML = autoplay && !motionPaused ? 'Pause sequence <span aria-hidden="true">Ⅱ</span>' : 'Play sequence <span aria-hidden="true">▷</span>';
-    play.disabled = motionPaused;
-    if (shouldAnimate()) {
-      if (!frame) frame = requestAnimationFrame(draw);
+  function clear() {
+    stars.length = 0;
+    lastPoint = null;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+
+  window.addEventListener('resize', resize);
+  document.addEventListener('vta-motion-change', clear);
+  document.addEventListener('visibilitychange', clear);
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || motionPaused || dialog.open) return;
+    const point = {x: event.clientX, y: event.clientY, time: performance.now()};
+    if (!lastPoint || point.time - lastPoint.time > 140) {
+      addStar(point.x, point.y, point.time);
     } else {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      switchedAt = 0;
-      routes.forEach(route => route.packet.setAttribute('visibility', 'hidden'));
+      const distance = Math.hypot(point.x - lastPoint.x, point.y - lastPoint.y);
+      if (distance < 9) return;
+      const steps = Math.min(5, Math.floor(distance / 9));
+      for (let step = 1; step <= steps; step++) {
+        const mix = step / steps;
+        addStar(lastPoint.x + (point.x - lastPoint.x) * mix, lastPoint.y + (point.y - lastPoint.y) * mix, point.time);
+      }
     }
-  }
-
-  controls.forEach(button => button.addEventListener('click', () => {
-    autoplay = false;
-    setPhase(button.dataset.flowPhase);
-    syncAnimation();
-  }));
-  play.addEventListener('click', () => {
-    autoplay = !autoplay;
-    switchedAt = 0;
-    syncAnimation();
-  });
-  new ResizeObserver(redraw).observe(map);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    syncAnimation();
-  }, {threshold: 0.25}).observe(board);
-  new MutationObserver(syncAnimation).observe(dialog, {attributeFilter: ['open']});
-  document.addEventListener('vta-motion-change', syncAnimation);
-  document.addEventListener('visibilitychange', syncAnimation);
-  redraw();
-  setPhase('plan');
-  syncAnimation();
+    lastPoint = point;
+    if (!frame) frame = requestAnimationFrame(draw);
+  }, {passive: true});
+  resize();
 }
 
-setupGallery();
-setupFlow();
+function setupResultAnimations() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(({target, isIntersecting}) => {
+      if (!isIntersecting) return;
+      target.classList.add('is-visible');
+      observer.unobserve(target);
+    });
+  }, {threshold: .25});
+  $$('.chart-motion').forEach(chart => {
+    chart.classList.add('is-animated');
+    observer.observe(chart);
+  });
+}
+
+setupResultAnimations();
 setupGlobe();
+
+setupStarEffects();
