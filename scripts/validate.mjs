@@ -1,4 +1,4 @@
-import {readFile,access,readdir} from 'node:fs/promises';
+import {readFile,access} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
@@ -9,15 +9,14 @@ const context={window:{}};vm.runInNewContext(js,context);const data=context.wind
 const groups = Object.fromEntries(Object.entries(context.window.VTA_MEDIA_GROUPS)
   .flatMap(([group, ids]) => ids.map(id => [id, group])));
 const asset = (id, extension) => `assets/${groups[id]}/${id}.${extension}`;
-const urls = new Set([...html.matchAll(/(?:src|poster|href)="(assets\/[^"]+)"/g)].map(match => match[1]));
+const urls = new Set([...html.matchAll(/(?:src|poster|href|data-src)="(assets\/[^"]+)"/g)].map(match => match[1]));
 for (const entry of [...Object.values(data.showcases), ...data.tasks]) {
   urls.add(asset(entry.video, 'mp4'));
   urls.add(asset(entry.video, 'webp'));
 }
-for (const {id} of context.window.VTA_GALLERY) {
+for (const {id} of context.window.VTA_GENERATED_GALLERY) {
   urls.add(asset(id, 'mp4'));
   urls.add(asset(id, 'webp'));
-  urls.add(`assets/hero/globe/${id}.mp4`);
 }
 for (const entry of Object.values(data.icl)) {
   for (const role of ['reference', 'execution']) {

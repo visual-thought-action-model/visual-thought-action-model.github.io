@@ -5,7 +5,7 @@ The original footage stays in `../../src/page_video/`. This folder contains only
 | Directory | Contents |
 | --- | --- |
 | `brand/`, `fonts/` | ByteDance Seed branding and local fonts |
-| `hero/` | Homepage backgrounds, previous hero edits, and the 19 lightweight globe videos in `hero/globe/` |
+| `hero/` | Homepage backgrounds, previous hero edits, and the 84-tile generated and execution globe video and posters in `hero/globe/` |
 | `story/` | World-knowledge video wall and robot illustration in the research introduction |
 | `method/basket/` | Four RoboDojo basket plans and their synchronized simulation camera views, packed into one MP4. The images in `observations/` are sampled every ten frames. |
 | `method/architecture/` | Full paper pipeline figure |
@@ -15,7 +15,9 @@ The original footage stays in `../../src/page_video/`. This folder contains only
 | `learning/` | Dense video reward examples and synthetic demonstrations |
 | `research/` | Paper teaser |
 
-The Gallery reuses the clips from `demos/`, `results/`, and `learning/`. Shared file IDs and directories are declared in `../data.js`. The small copies for the globe are generated from those files with `node scripts/build-globe-videos.mjs` from the site root.
+The Gallery reuses clips from `demos/`, `results/`, and `learning/`. Its generated plans are in `sphere/`. Shared file IDs and directories are declared in `../data.js`. The homepage globe includes 64 generated plans and 20 execution clips.
+
+The learning replay keeps the time-aligned ego plan and all three RoboDojo views on one video timeline.
 
 The methods replay is built from `src/page_video/diverse_grasp` using `python3 scripts/build-basket-demo.py`. Plans and execution views are trimmed and aligned at approach, grasp, and lift before motion-compensated interpolation to 25 fps. Its 5-step row is a visual approximation made from the corresponding plan. All three execution cameras are the matching RoboDojo simulation views.
 

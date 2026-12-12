@@ -292,6 +292,11 @@ function setupGlobeOrbits(stage) {
 function setupGlobe() {
   let canvas = $('#film-globe');
   const stage = $('#globe-stage');
+  const clip = $('#globe-video');
+  const still = new Image();
+  const executionSlots = new Set(window.VTA_GLOBE_EXECUTION_SLOTS);
+  const legend = stage.parentElement.querySelector('.globe-legend');
+  const legendButtons = [...legend.querySelectorAll('button')];
   const compact = matchMedia('(max-width: 760px)').matches;
   const grid = {
     columns: 12, rows: 7,
@@ -300,8 +305,8 @@ function setupGlobe() {
     cameraDistance: 4.8
   };
   const {columns, rows, tileWidth, tileHeight} = grid;
-  const gutterX = Math.round(tileWidth * 0.027);
-  const gutterY = Math.round(tileHeight * 0.033);
+  const gutterX = Math.round(tileWidth * 0.035);
+  const gutterY = Math.round(tileHeight * 0.041);
   const cardWidth = tileWidth - 2 * gutterX;
   const cardHeight = tileHeight - 2 * gutterY;
   // file:// media can be displayed by Canvas 2D but cannot be uploaded as a WebGL texture.
@@ -321,17 +326,6 @@ function setupGlobe() {
   atlas.height = tileHeight * rows;
   const atlasContext = atlas.getContext('2d');
   atlasContext.imageSmoothingQuality = 'high';
-  const globeCategories = [
-    window.VTA_GALLERY.filter(entry => entry.category !== 'generated'),
-    window.VTA_GALLERY.filter(entry => entry.category === 'generated')
-  ];
-  const tileOffsets = [0, 0];
-  const tiles = Array.from({length: columns * rows}, (_, i) => {
-    const category = (i + Math.floor(i / columns)) % 2;
-    const entries = globeCategories[category];
-    return entries[tileOffsets[category]++ % entries.length];
-  });
-  const media = new Map(window.VTA_GALLERY.map(entry => [entry.id, {still: new Image(), clip: null}]));
   let seen = false;
   let angle = 0.24;
   let orbitalSeconds = 0;
@@ -339,9 +333,11 @@ function setupGlobe() {
   let lastFrame = 0;
   let lastUpload = 0;
   let atlasDirty = true;
-  let settledPosters = 0;
   let contextLost = false;
   let drag = null;
+  let hovered = null;
+  let focused = null;
+  let pinned = null;
 
   function canAnimate() {
     return seen && !motionPaused && !document.hidden && !dialog.open && !contextLost;
@@ -361,27 +357,44 @@ function setupGlobe() {
       orbitalSeconds += step / 1000;
     }
     lastFrame = active ? elapsed : 0;
-    const upload = atlasDirty || (active && elapsed - lastUpload > 75);
-    if (upload) {
-      lastUpload = elapsed;
-      atlasDirty = false;
-      atlasContext.clearRect(0, 0, atlas.width, atlas.height);
-      tiles.forEach(({id}, index) => {
-        const {still, clip} = media.get(id);
-        const picture = active && clip?.readyState >= 2 ? clip : still;
-        const width = picture.videoWidth || picture.naturalWidth;
-        const height = picture.videoHeight || picture.naturalHeight;
-        if (!width || !height) return;
-        const x = (index % columns) * tileWidth + gutterX;
-        const y = Math.floor(index / columns) * tileHeight + gutterY;
-        const scale = Math.max(cardWidth / width, cardHeight / height);
-        const cropWidth = cardWidth / scale;
-        const cropHeight = cardHeight / scale;
-        atlasContext.drawImage(picture, (width - cropWidth) / 2, (height - cropHeight) / 2, cropWidth, cropHeight, x, y, cardWidth, cardHeight);
-      });
-      if (settledPosters === media.size) stage.classList.add('is-rendered');
+    const hasVideoFrame = clip.readyState >= 2;
+    const picture = hasVideoFrame ? clip : still;
+    if (hasVideoFrame || still.naturalWidth) {
+      const upload = atlasDirty || (active && hasVideoFrame && elapsed - lastUpload > 48);
+      if (upload) {
+        lastUpload = elapsed;
+        atlasDirty = false;
+        const sourceWidth = (picture.videoWidth || picture.naturalWidth) / columns;
+        const sourceHeight = (picture.videoHeight || picture.naturalHeight) / rows;
+        atlasContext.clearRect(0, 0, atlas.width, atlas.height);
+        const highlight = hovered ?? focused ?? pinned;
+        for (let row = 0; row < rows; row++) {
+          for (let column = 0; column < columns; column++) {
+            const x = column * tileWidth + gutterX;
+            const y = row * tileHeight + gutterY;
+            const execution = executionSlots.has(row * columns + column);
+            const kind = execution ? 'execution' : 'generated';
+            const color = execution ? '255, 173, 115' : '101, 214, 255';
+            const selected = highlight === kind;
+            const dimmed = highlight !== null && !selected;
+            atlasContext.drawImage(picture, column * sourceWidth + 1, row * sourceHeight + 1,
+              sourceWidth - 2, sourceHeight - 2, x, y, cardWidth, cardHeight);
+            if (dimmed) {
+              atlasContext.fillStyle = '#07152859';
+              atlasContext.fillRect(x, y, cardWidth, cardHeight);
+            }
+            atlasContext.lineWidth = selected ? 6 : 3;
+            atlasContext.strokeStyle = `rgba(${color}, ${selected ? 0.37 : 0.10})`;
+            atlasContext.strokeRect(x, y, cardWidth, cardHeight);
+            atlasContext.lineWidth = selected ? 2.4 : 1.5;
+            atlasContext.strokeStyle = `rgba(${color}, ${selected ? 0.97 : dimmed ? 0.26 : 0.67})`;
+            atlasContext.strokeRect(x, y, cardWidth, cardHeight);
+          }
+        }
+      }
+      renderer.draw(atlas, angle, upload);
+      stage.classList.add('is-rendered');
     }
-    renderer.draw(atlas, angle, upload);
     orbits.draw(orbitalSeconds);
     if (active) frame = requestAnimationFrame(draw);
   }
@@ -391,33 +404,57 @@ function setupGlobe() {
   }
 
   function syncPlayback() {
-    const active = canAnimate();
-    media.forEach((entry, id) => {
-      if (active && !entry.clip) {
-        const clip = document.createElement('video');
-        clip.preload = 'none';
-        clip.muted = true;
-        clip.playsInline = true;
-        clip.loop = true;
-        clip.src = 'assets/hero/globe/' + id + '.mp4';
-        entry.clip = clip;
-      }
-      if (active) entry.clip.play().catch(() => {});
-      else entry.clip?.pause();
-    });
+    if (canAnimate()) {
+      if (!clip.getAttribute('src')) clip.src = clip.dataset.src;
+      clip.play().catch(() => {});
+    } else {
+      clip.pause();
+    }
     requestDraw();
   }
 
-  media.forEach(({still}, id) => {
-    const finishPoster = () => {
-      settledPosters++;
-      atlasDirty = true;
-      requestDraw();
-    };
-    still.addEventListener('load', finishPoster, {once: true});
-    still.addEventListener('error', finishPoster, {once: true});
-    still.src = poster(id);
+  function refreshAtlas() {
+    atlasDirty = true;
+    requestDraw();
+  }
+
+  function setPinned(kind) {
+    pinned = kind;
+    for (const button of legendButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.globeKind === pinned));
+    }
+    refreshAtlas();
+  }
+
+  for (const button of legendButtons) {
+    const kind = button.dataset.globeKind;
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = kind;
+      refreshAtlas();
+    });
+    button.addEventListener('pointerleave', () => {
+      hovered = null;
+      refreshAtlas();
+    });
+    button.addEventListener('focus', () => {
+      if (!button.matches(':focus-visible')) return;
+      focused = kind;
+      refreshAtlas();
+    });
+    button.addEventListener('blur', () => {
+      focused = null;
+      refreshAtlas();
+    });
+    button.addEventListener('click', () => setPinned(pinned === kind ? null : kind));
+  }
+  legend.addEventListener('keydown', event => {
+    if (event.key === 'Escape') setPinned(null);
   });
+
+  still.addEventListener('load', refreshAtlas, {once: true});
+  still.src = clip.poster;
+  clip.addEventListener('loadeddata', refreshAtlas);
   new ResizeObserver(() => {
     const {width, height} = canvas.getBoundingClientRect();
     const scale = Math.min(devicePixelRatio, 2.5, 1440 / Math.max(width, height));

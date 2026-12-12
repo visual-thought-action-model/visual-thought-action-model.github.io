@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://visual-thought-action-model.github.io/">
   <link rel="icon" href="assets/brand/seed-mark.webp" type="image/webp">
   <link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="story.css">
-  <script src="data.js" defer></script><script src="app.js" defer></script><script src="experience.js" defer></script><script src="story.js" defer></script>
+  <script src="data.js" defer></script><script src="app.js" defer></script><script src="assets/hero/globe/mixed-categories.js" defer></script><script src="experience.js" defer></script><script src="story.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -40,10 +40,15 @@
     <div class="globe-display">
       <div class="globe-stage" id="globe-stage" aria-hidden="true">
         <div class="globe-orbits" aria-hidden="true"></div>
-        <div class="globe-fallback"><img src="assets/results/real-robot/route-over.webp" alt=""><img src="assets/learning/synthesis/synth-cup.webp" alt=""><img src="assets/results/real-robot/cover-cube.webp" alt=""><img src="assets/learning/synthesis/synth-apple.webp" alt=""></div>
+        <img class="globe-fallback" src="assets/hero/globe/mixed-cover.webp" alt="" width="840" height="840" fetchpriority="high">
         <canvas id="film-globe"></canvas>
+        <video id="globe-video" data-src="assets/hero/globe/mixed-atlas.mp4" poster="assets/hero/globe/mixed-atlas.webp" muted loop playsinline preload="none"></video>
       </div>
-      <div class="globe-caption"><span><i></i> Robot executions <span class="caption-divider">/</span> <i></i> Generated video</span></div>
+      <div class="globe-legend" role="group" aria-label="Highlight sphere videos">
+        <button type="button" data-globe-kind="execution" aria-pressed="false"><i aria-hidden="true"></i> Robot executions</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-globe-kind="generated" aria-pressed="false"><i aria-hidden="true"></i> Generated video</button>
+      </div>
     </div>
   </div>
   <div class="wrap landing-metrics">
@@ -227,6 +232,14 @@
   <div><h2 id="gallery-title">Demo <em>gallery.</em></h2></div>
   <p>Explore how instructions change what the robot picks up, where it grasps, and how it places an object.</p>
  </div>
+ <section id="generated-gallery" class="generated-gallery" aria-labelledby="generated-gallery-title">
+  <header class="generated-heading">
+   <h3 id="generated-gallery-title">Generated robot plans</h3>
+   <p>Visual thought in RoboDojo and real robot scenes.</p>
+  </header>
+  <div class="generated-grid"></div>
+  <button class="text-link generated-more" type="button" hidden>Show more plans <span aria-hidden="true">↓</span></button>
+ </section>
  <div class="instruction-explorer" id="demos"><div class="showcase-tabs" role="tablist" aria-label="Instruction-following showcase">
   <button role="tab" id="showcase-tab-tasks" aria-controls="instruction-panel" data-showcase="tasks" aria-selected="true"><span>REAL ROBOT</span><strong>Diverse tasks</strong><small>Sixteen manipulation examples.</small><i aria-hidden="true">↗</i></button>
   <button role="tab" id="showcase-tab-placement" aria-controls="instruction-panel" data-showcase="placement" aria-selected="false" tabindex="-1"><span>REAL ROBOT</span><strong>Grasp &amp; placement</strong><small>Eight fine-grained interactions.</small><i aria-hidden="true">↗</i></button>
@@ -236,7 +249,7 @@
 <section id="results" class="section wrap">
  <div class="section-heading"><div><p class="eyebrow">THE EXPERIMENTAL PICTURE</p><h2>Generalization,<br><em>measured in action.</em></h2></div><p>Across unseen real-world tasks, open-ended instructions and randomized simulation scenes, VTA connects broad video knowledge to effective manipulation.</p></div>
  <div class="benchmark-tabs" role="tablist" aria-label="Benchmark"><button role="tab" aria-selected="true" data-benchmark="real"><strong>Real-world</strong><span>01 / Unseen tasks</span></button><button role="tab" aria-selected="false" data-benchmark="dojo"><strong>RoboDojo-Open</strong><span>02 / Open instructions</span></button><button role="tab" aria-selected="false" data-benchmark="twin"><strong>RoboTwin 2.0</strong><span>03 / Clean → random</span></button></div>
- <div class="benchmark-panel"><div class="benchmark-insight"><span id="benchmark-eyebrow" class="small-label"></span><div id="benchmark-score" class="benchmark-score"></div><span id="benchmark-score-label" class="benchmark-score-label"></span><h3 id="benchmark-title"></h3><p id="benchmark-description"></p><span id="benchmark-protocol" class="protocol"></span></div><div class="benchmark-chart"><div class="chart-title-row"><h3>Task success <span>(%) ↑</span></h3><label class="task-select-label">Show <select id="benchmark-task" aria-label="Benchmark task"></select></label></div><div id="benchmark-bars" class="chart-motion" role="region" aria-label="Benchmark results chart" aria-live="polite" tabindex="0"></div><p class="benchmark-scroll-hint">Swipe to see all methods <span aria-hidden="true">→</span></p></div></div>
+ <div class="benchmark-panel"><div class="benchmark-insight"><span id="benchmark-eyebrow" class="small-label"></span><div id="benchmark-score" class="benchmark-score"></div><span id="benchmark-score-label" class="benchmark-score-label"></span><h3 id="benchmark-title"></h3><p id="benchmark-description"></p><span id="benchmark-protocol" class="protocol"></span></div><div class="benchmark-chart"><div class="chart-title-row"><h3>Task success <span>(%) ↑</span></h3><label class="task-select-label">Show <select id="benchmark-task" aria-label="Benchmark task"></select></label></div><div id="benchmark-bars" class="chart-motion" role="region" aria-label="Benchmark results chart" aria-live="polite" tabindex="0"></div><p class="benchmark-scroll-hint">Swipe to see all methods <span aria-hidden="true">→</span></p><p class="benchmark-secondary-note" id="benchmark-secondary-note" hidden></p></div></div>
  <details class="data-details"><summary>Explore the full benchmark data <span>+</span></summary><div id="benchmark-table" class="table-scroll"></div></details>
  <details class="benchmark-videos"><summary>Watch the five real-robot benchmark tasks <span>+</span></summary>
  <div class="demo-workbench"><div class="demo-nav" role="tablist" aria-label="Real robot task"><!-- Generated task selectors --></div><div class="demo-stage"><div class="stage-toolbar"><span id="demo-kind">REAL-ROBOT EXECUTION</span><span id="demo-count">01 / 05</span></div><div class="video-frame"><video id="demo-video" class="ambient" poster="assets/results/real-robot/track-front.webp" controls muted loop playsinline preload="none" aria-label="Selected real robot demonstration"></video><div id="demo-route" class="route-switch" aria-label="Obstacle approach route"><button data-route="front" class="active" aria-pressed="true">Around the front</button><button data-route="above" aria-pressed="false">Over the top</button></div></div><div class="demo-caption"><div><p class="small-label">WHAT THE TASK TESTS</p><h3 id="demo-title">Route-conditioned reaching</h3><p id="demo-description"></p></div><div class="case-score"><strong id="demo-score">95<span>%</span></strong><span>task success</span></div></div></div></div>
@@ -281,22 +294,50 @@
  <p class="protocol">Qualitative reference-conditioned examples · Fixed model parameters at inference</p>
 </div></section>
 <section class="learning-section" id="learning"><div class="section wrap">
- <div class="section-heading"><div><p class="eyebrow">BEYOND EXECUTION</p><h2>A thought can also<br><em>be a teacher.</em></h2></div><p>An explicit video representation does more than condition actions. It supplies a target for reinforcement learning and generates demonstrations for downstream policies.</p></div>
+ <div class="section-heading learning-heading">
+  <div><p class="eyebrow">BEYOND EXECUTION</p><h2>A thought can also <em>be a teacher.</em></h2></div>
+  <p>Visual thought guides reinforcement learning and supplies synthetic demonstrations for training downstream policies.</p>
+ </div>
  <div class="learning-grid">
   <article class="reward-study">
-   <div class="reward-copy"><span class="small-label">ONLINE / DENSE VIDEO REWARD</span><h3>Give exploration a direction.</h3><div class="reward-path"><div><strong>7.0<small>%</small></strong><span>Adaptation</span></div><i>→</i><div><strong>25.88<small>%</small></strong><span>+ Task reward</span></div><i>→</i><div><strong>31.5<small>%</small></strong><span>+ Video reward</span></div></div><p>Video similarity supplies feedback from contact through placement, complementing task-completion reward. In this rollout, the policy grasps the division symbol and releases it onto the target mat to complete <strong>8 ÷ 2 = 4</strong>.</p></div>
-   <div class="reward-media">
-    <button class="reward-rollout" data-watch="rl-execution-multiview" data-title="Complete policy rollout · Ego and both wrist cameras">
-     <video class="ambient" data-src="assets/learning/reward/rl-execution-multiview.mp4" poster="assets/learning/reward/rl-execution-multiview.webp" muted loop playsinline preload="none" aria-label="RoboDojo equation completion from the ego and two wrist cameras"></video>
-     <span>Ego + both wrist cameras <b aria-hidden="true">↗</b></span>
-    </button>
+   <div class="reward-replay reward-sim" data-replay-grid="2,2" role="group" aria-label="Time-aligned ego plan and three RoboDojo execution cameras">
+    <video class="ambient reward-atlas" data-src="assets/learning/reward/rl-three-camera-replay.mp4" poster="assets/learning/reward/rl-three-camera-replay.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <div class="reward-copy">
+     <span class="small-label">ONLINE / DENSE VIDEO REWARD</span>
+     <h3>Give exploration a direction.</h3>
+     <p>Video similarity supplies feedback from grasp to placement alongside the task-completion reward.</p>
+    </div>
+    <dl class="reward-metrics" aria-label="RoboDojo-Open mean task success">
+     <div><dt>Adaptation</dt><dd>7.0<small>%</small></dd></div>
+     <div><dt>+ Task reward</dt><dd>25.88<small>%</small></dd></div>
+     <div><dt>+ Video reward</dt><dd>31.5<small>%</small></dd></div>
+    </dl>
+    <figure class="reward-view reward-plan">
+     <figcaption>Generated plan · Ego</figcaption>
+     <canvas width="640" height="390" data-replay-tile="0" data-replay-y="44" aria-hidden="true"></canvas>
+    </figure>
+    <div class="reward-bridge">
+     <svg viewBox="0 0 24 36" aria-hidden="true">
+      <path class="reward-arrow" d="M12 2v30m-5-5 5 5 5-5"/>
+      <path class="reward-signal" d="M12 2v30"/>
+     </svg>
+     <span>Dense reward</span>
+    </div>
+    <div class="reward-view-heading"><h4>Robot execution <span class="reward-equation">8 ÷ 2 = 4</span></h4><span class="small-label">RoboDojo · Assisted replay</span></div>
+    <div class="reward-camera-grid">
+     <figure class="reward-view reward-ego"><canvas width="640" height="480" data-replay-tile="1" aria-hidden="true"></canvas><figcaption>Ego</figcaption></figure>
+     <figure class="reward-view"><canvas width="640" height="480" data-replay-tile="2" aria-hidden="true"></canvas><figcaption>Left wrist</figcaption></figure>
+     <figure class="reward-view"><canvas width="640" height="480" data-replay-tile="3" aria-hidden="true"></canvas><figcaption>Right wrist</figcaption></figure>
+    </div>
    </div>
   </article>
   <article class="synthesis-study">
-   <div class="synthesis-heading"><div><span class="small-label">OFFLINE / SYNTHETIC DEMONSTRATIONS</span><h3>Turn imagined behavior into data.</h3></div><p>Varied prompts and initial scenes produce diverse manipulation trajectories. The IDM supplies action labels, turning these imagined interactions into demonstrations for policy learning.</p></div>
+   <div class="synthesis-heading"><div><span class="small-label">OFFLINE / SYNTHETIC DEMONSTRATIONS</span><h3>Turn imagined behavior into data.</h3></div><p>Varied prompts and initial scenes produce diverse manipulation trajectories. The IDM supplies action labels for policy learning. The overlays illustrate local wrist pose and gripper opening for both arms.</p></div>
    <div class="synthesis-console">
     <figure class="synthesis-preview" id="synth-panel" role="tabpanel" aria-labelledby="synth-tab-1">
-     <video id="synth-video" class="ambient" data-src="assets/learning/synthesis/synth-toast.mp4" poster="assets/learning/synthesis/synth-toast.webp" muted loop playsinline preload="none" aria-label="Generated trajectory: Toast insertion"></video>
+     <div class="synth-trajectory">
+      <video id="synth-video" class="ambient" data-src="assets/learning/synthesis/synth-toast.mp4" poster="assets/learning/synthesis/synth-toast.webp" muted loop playsinline preload="none" aria-label="Generated trajectory: Toast insertion"></video>
+     </div>
      <figcaption><h4 id="synth-title">Toast insertion</h4><button class="text-link" id="synth-expand" data-watch="synth-toast" data-title="Generated trajectory · Toast insertion">Expand <span aria-hidden="true">↗</span></button></figcaption>
     </figure>
     <div class="synthesis-selectors" role="tablist" aria-label="Synthetic trajectory">
