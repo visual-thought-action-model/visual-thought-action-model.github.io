@@ -24,8 +24,6 @@ Open http://127.0.0.1:4173/. Set `PORT=4174 npm start` to use a different port.
 - `app.js`: video playback, interactive charts, tabs, and media viewers.
 - `assets/`: website images, videos, icons, and fonts.
 
-The Paper link in `index.html` opens the bundled manuscript.
-
 The homepage globe uses one packaged video atlas and a tile category map under `assets/hero/globe/`. The Gallery uses the section media under `assets/`.
 
 ## Check and publish
