@@ -1,5 +1,3 @@
-/* Update these verified release URLs when the paper and code are public. */
-window.VTA_RESOURCES = { paper: null, code: null };
 window.VTA_DATA = {
   showcases: {
     grasps:{video:'instruction-grasps',kind:'ROBODOJO / INSTRUCTION-CONDITIONED GRASPS',title:'One basket, four instructed grasps.',description:'Changing the instruction changes the acting arm, the grasp point, or the coordination between both arms.',count:'4 grasp variants'},
@@ -113,8 +111,7 @@ window.VTA_MEDIA_GROUPS = {
   "learning/reward":["rl-execution", "rl-execution-multiview", "rl-plan"],
   "learning/synthesis":["synth-apple-basket", "synth-apple-small-bowl", "synth-apple", "synth-cup", "synth-fruit-plate", "synth-plate", "synth-toast-alt", "synth-toast", "data_engine"],
   "method/architecture":["pipeline"],
-  "method/reward-reference":["obs-ego", "obs-left", "obs-right", "plan-frame-1", "plan-frame-2", "plan-frame-3"],
-  "research":["teaser"]
+  "method/reward-reference":["obs-ego", "obs-left", "obs-right", "plan-frame-1", "plan-frame-2", "plan-frame-3"]
 };
 
 // Image-space samples: [time, gripper-base X, gripper-base Y, heading°, opening, scale?, opacity?].

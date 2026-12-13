@@ -13,7 +13,6 @@ The original footage stays in `../../src/page_video/`. This folder contains only
 | `demos/` | Instruction-following and multimodal in-context demonstrations |
 | `results/` | Real-robot examples and video backbone comparisons |
 | `learning/` | Dense video reward examples and synthetic demonstrations |
-| `research/` | Paper teaser |
 
 The Gallery reuses clips from `demos/`, `results/`, and `learning/`. Its generated plans are in `sphere/`. Shared file IDs and directories are declared in `../data.js`. The homepage globe includes 64 generated plans and 20 execution clips.
 

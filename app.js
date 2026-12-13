@@ -140,7 +140,7 @@ selectTask('track');
 function renderPrior(metric){
  const maximum=metric==='if'?100:10;
  $('#prior-bars').innerHTML=data.priors.map((row,index)=>{const mean=row[metric].reduce((a,b)=>a+b,0)/8;return `<div class="prior-bar ${row.ours?'ours':''}" style="--step:${index}"><div class="prior-bar-head"><span>${row.name}</span><strong>${mean.toFixed(2)}%</strong></div><div class="prior-track"><i class="chart-fill" style="--value:${mean/maximum*100}%"></i></div></div>`;}).join('')+`<div class="prior-axis"><span>0</span><span>${maximum/2}</span><span>${maximum}%</span></div>`;
- $('#prior-note').textContent=metric==='if'?'A trial counts when the generated video follows the instruction and the robot execution follows the video. GPT-6.1 Sol judges both checks. Scores are averaged across eight tasks.':'Eight-task mean task completion after target adaptation. These backbone-transfer results use the same evaluation setting as the paper’s comparison.';
+ $('#prior-note').textContent=metric==='if'?'GPT-6 judges whether the generated video follows the task prompt, with supplementary human review. Scores are averaged across eight tasks.':'Eight-task mean task completion after target adaptation. These backbone-transfer results use the same evaluation setting as the paper’s comparison.';
 }
 $$('[data-prior-metric]').forEach(b=>b.addEventListener('click',()=>{setActive($$('[data-prior-metric]'),b,'aria-pressed');renderPrior(b.dataset.priorMetric);}));renderPrior('if');
 const iclReference = $('#icl-reference');
@@ -418,5 +418,4 @@ function updateNavigation() {
 }
 updateNavigation();window.addEventListener('resize',updateNavigation);
 let ticking=false;window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(()=>{const height=document.documentElement.scrollHeight-innerHeight;$('.reading-progress').style.width=`${height>0?scrollY/height*100:0}%`;updateNavigation();ticking=false;});ticking=true;}},{passive:true});
-$('#resource-links').innerHTML=['paper','code'].map(key=>{const label=key==='paper'?'Paper':'Code';const url=window.VTA_RESOURCES[key];if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=`${label} ↗`;return a.outerHTML;}return `<span class="resource-pending">${label}<span>RELEASE FORTHCOMING</span></span>`;}).join('');
 $('#copy-citation').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#bibtex').textContent);$('#copy-status').textContent='Citation copied.';$('#copy-citation').textContent='Copied ✓';}catch{$('#copy-status').textContent='Select and copy the BibTeX text below.';}});
