@@ -11,8 +11,10 @@ const groups = Object.fromEntries(Object.entries(context.window.VTA_MEDIA_GROUPS
 const asset = (id, extension) => `assets/${groups[id]}/${id}.${extension}`;
 const urls = new Set([...html.matchAll(/(?:src|poster|href|data-src)="(assets\/[^"]+)"/g)].map(match => match[1]));
 for (const entry of [...Object.values(data.showcases), ...data.tasks]) {
-  urls.add(asset(entry.video, 'mp4'));
-  urls.add(asset(entry.video, 'webp'));
+  for (const id of [entry.video, entry.preview].filter(Boolean)) {
+    urls.add(asset(id, 'mp4'));
+    urls.add(asset(id, 'webp'));
+  }
 }
 for (const {id} of context.window.VTA_GENERATED_GALLERY) {
   urls.add(asset(id, 'mp4'));

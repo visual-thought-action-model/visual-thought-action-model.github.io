@@ -27,10 +27,10 @@ function setupIntroduction() {
     answer.scrollIntoView({behavior: motionPaused ? 'instant' : 'smooth', block: 'center'});
   });
   document.addEventListener('vta-motion-change', () => { if (motionPaused) reveal(); });
-  const wall = answer.querySelector('.story-wall');
-  new IntersectionObserver(([entry]) => {
-    wall.classList.toggle('is-visible', entry.isIntersecting);
-  }, {threshold: .12}).observe(wall);
+  const wallObserver = new IntersectionObserver(entries => {
+    entries.forEach(({target, isIntersecting}) => target.classList.toggle('is-visible', isIntersecting));
+  }, {threshold: .12});
+  answer.querySelectorAll('.story-wall').forEach(wall => wallObserver.observe(wall));
 }
 
 function setupBasketWires(map) {

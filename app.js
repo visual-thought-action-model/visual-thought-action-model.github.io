@@ -81,7 +81,7 @@ function setupGeneratedGallery() {
       card.setAttribute('aria-label', `Play generated plan: ${title} (${scene})`);
 
       const preview = document.createElement('video');
-      preview.className = 'ambient';
+      preview.className = scene === 'RoboDojo' ? 'ambient generated-preview-robodojo' : 'ambient';
       preview.dataset.src = source(id);
       preview.poster = poster(id);
       preview.preload = 'none';
@@ -108,13 +108,13 @@ function setupGeneratedGallery() {
 }
 setupGeneratedGallery();
 
-// Instruction-following galleries use the user's full-frame curated clips.
+// Gallery previews fill the player. The expanded player uses the full original.
 function selectShowcase(id){
  const entry=data.showcases[id];const buttons=$$('[data-showcase]');setActive(buttons,buttons.find(b=>b.dataset.showcase===id));
  $('#instruction-panel').setAttribute('aria-labelledby',`showcase-tab-${id}`);
- $('#instruction-kind').textContent=entry.kind;$('#instruction-title').textContent=entry.title;$('#instruction-description').textContent=entry.description;$('#instruction-count').textContent=entry.count;
+ $('#instruction-kind').textContent=entry.kind;$('#instruction-title').textContent=entry.title;
  $('#instruction-expand').dataset.watch=entry.video;$('#instruction-expand').dataset.title=entry.title;
- selectAmbientVideo($('#instruction-video'),entry.video);
+ selectAmbientVideo($('#instruction-video'),entry.preview || entry.video);
 }
 $$('[data-showcase]').forEach(b=>b.addEventListener('click',()=>selectShowcase(b.dataset.showcase)));
 selectShowcase('tasks');
@@ -154,7 +154,8 @@ iclExecution.addEventListener('pause', () => $('.icl-player').classList.remove('
 
 function selectICL(id){
  const entry=data.icl[id];const buttons=$$('[data-icl]');setActive(buttons,buttons.find(b=>b.dataset.icl===id));
- $('#icl-input-label').textContent=entry.label;$('#icl-title').textContent=entry.title;$('#icl-description').textContent=entry.description;
+ $('#icl-panel').setAttribute('aria-labelledby',`icl-tab-${id}`);
+ $('#icl-input-label').textContent=entry.label;
  iclReference.hidden=!!entry.image;$('#icl-image').hidden=!entry.image;
  if(entry.image){iclReference.pause();$('#icl-image').src=poster(entry.reference);}else selectAmbientVideo(iclReference,entry.reference);
  selectAmbientVideo(iclExecution,entry.execution);

@@ -1,8 +1,8 @@
 window.VTA_DATA = {
   showcases: {
-    grasps:{video:'instruction-grasps',kind:'ROBODOJO / INSTRUCTION-CONDITIONED GRASPS',title:'One basket, four instructed grasps.',description:'Changing the instruction changes the acting arm, the grasp point, or the coordination between both arms.',count:'4 grasp variants'},
-    tasks:{video:'instruction-tasks',kind:'REAL ROBOT / DIVERSE MANIPULATION',title:'A broad repertoire of instructed behaviors.',description:'A sixteen-case gallery shows diverse object interactions and manipulation tasks executed by the real robot.',count:'16 examples'},
-    placement:{video:'instruction-grasp-placement',kind:'REAL ROBOT / FINE-GRAINED INSTRUCTION FOLLOWING',title:'The same object, different ways to interact.',description:'Instructions specify the arm, grasp, motion, and placement, producing distinct behaviors around the same class of objects.',count:'8 examples'}
+    grasps:{video:'instruction-grasps',preview:'instruction-grasps-preview',kind:'ROBODOJO / INSTRUCTION-CONDITIONED GRASPS',title:'Fine-grained instruction following'},
+    tasks:{video:'instruction-tasks',kind:'REAL ROBOT / DIVERSE MANIPULATION',title:'Diverse instruction following in one unseen scene'},
+    placement:{video:'instruction-grasp-placement',preview:'instruction-grasp-placement-preview',kind:'REAL ROBOT / FINE-GRAINED INSTRUCTION FOLLOWING',title:'Fine-grained instruction following'}
   },
   tasks: [
     {id:'track',name:'Obstacle',short:'Follow a specified route',video:'track-front',score:95,title:'Route-conditioned reaching',description:'Reach and grasp the target beyond the obstacle, following the instructed route around its front or over its top.'},
@@ -12,11 +12,12 @@ window.VTA_DATA = {
     {id:'pnp',name:'General PnP',short:'Manipulate diverse objects',video:'general-pnp',score:95,title:'Follow intent among varied objects',description:'Select the object named in the instruction and place it in the specified container.'}
   ],
   icl:{
-    comic:{reference:'comic-reference',execution:'comic-execution',image:true,label:'ILLUSTRATED IMAGE PROMPT',title:'A sequence of illustrations becomes a robot action.',description:'A four-panel image specifies placing a cube in a cup. The visual reference communicates the interaction without a robot demonstration.'},
-    pour:{reference:'pour-reference',execution:'pour-execution',label:'ANIMATED REFERENCE',title:'A new appearance. The same pouring intent.',description:'An animated character provides the behavioral reference; the robot realizes the pouring interaction in its own scene.'},
-    fox:{reference:'fox-reference',execution:'fox-execution',label:'ANIMATED REFERENCE',title:'A spatial relation, transferred across agents.',description:'A fox covering a block with a cup specifies the containment relation that the robot reproduces.'},
-    dog:{reference:'dog-reference',execution:'dog-execution',label:'ANIMATED REFERENCE',title:'The reference communicates an order of actions.',description:'A dog placing fruit provides a temporal reference for the robot’s fruit-placement behavior.'},
-    pickup:{reference:'pickup-reference',execution:'pickup-execution',label:'HUMAN VIDEO REFERENCE',title:'A human reference specifies what to pick up.',description:'The demonstrator selects the figurine; VTA translates the reference into a pickup action in RoboDojo.'}
+    comic:{reference:'comic-reference',execution:'comic-execution',image:true,label:'ILLUSTRATED IMAGE PROMPT'},
+    pour:{reference:'pour-reference',execution:'pour-execution',label:'ANIMATED REFERENCE'},
+    fox:{reference:'fox-reference',execution:'fox-execution',label:'ANIMATED REFERENCE'},
+    dog:{reference:'dog-reference',execution:'dog-execution',label:'ANIMATED REFERENCE'},
+    rotate:{reference:'rotate-reference',execution:'rotate-execution',label:'ABSTRACT MOTION REFERENCE'},
+    pickup:{reference:'pickup-reference',execution:'pickup-execution',label:'HUMAN VIDEO REFERENCE'}
   },
   priors:[
     {name:'BAGEL',if:[0,2,0,4,0,0,0,0],success:[0,0,0,3,0,0,0,0]},
@@ -80,22 +81,22 @@ window.VTA_GALLERY = [
 ];
 
 window.VTA_GENERATED_GALLERY = [
-  {id:'pack-bottles', title:'Pack two bottles', scene:'Real robot scene'},
+  {id:'pack-bottles', title:'Pack two bottles', scene:'Real robot'},
   {id:'conveyor-pick', title:'Pick from a conveyor', scene:'RoboDojo'},
-  {id:'sort-fruit', title:'Sort fruit with both arms', scene:'Real robot scene'},
+  {id:'sort-fruit', title:'Sort fruit with both arms', scene:'Real robot'},
   {id:'hang-mugs', title:'Hang a mug', scene:'RoboDojo'},
   {id:'pour-by-language', title:'Pour from the selected bottle', scene:'RoboDojo'},
-  {id:'toast-insertion', title:'Insert bread into a toaster', scene:'Real robot scene'},
+  {id:'toast-insertion', title:'Insert bread into a toaster', scene:'Real robot'},
   {id:'play-xylophone', title:'Play a xylophone', scene:'RoboDojo'},
-  {id:'sideways-cup', title:'Place a cup on its side', scene:'Real robot scene'},
-  {id:'sort-drinkware', title:'Place a glass and a mug', scene:'Real robot scene'},
+  {id:'sideways-cup', title:'Place a cup on its side', scene:'Real robot'},
+  {id:'sort-drinkware', title:'Place a glass and a mug', scene:'Real robot'},
   {id:'align-blocks', title:'Align the blocks', scene:'RoboDojo'},
-  {id:'pass-hanger', title:'Pass a hanger between grippers', scene:'Real robot scene'},
+  {id:'pass-hanger', title:'Pass a hanger between grippers', scene:'Real robot'},
   {id:'push-t', title:'Push a T-shaped block', scene:'RoboDojo'},
   {id:'sort-objects', title:'Sort an object by instruction', scene:'RoboDojo'},
-  {id:'pick-scissors', title:'Put scissors into a woven tray', scene:'Real robot scene'},
+  {id:'pick-scissors', title:'Put scissors into a woven tray', scene:'Real robot'},
   {id:'fold-clothes', title:'Fold a garment with both arms', scene:'RoboDojo'},
-  {id:'plate-bowl', title:'Place a bowl onto a plate', scene:'Real robot scene'}
+  {id:'plate-bowl', title:'Place a bowl onto a plate', scene:'Real robot'}
 ];
 
 // Canonical published locations for shared video, poster, and figure IDs.
@@ -104,8 +105,8 @@ window.VTA_MEDIA_GROUPS = {
   "hero/legacy":["hero-instruction-following", "hero-multimodal-icl", "hero-synthetic-data"],
   "hero":["hero-deep-space", "imagine-the-world"],
   "brand":["seed-logo", "seed-mark"],
-  "demos/instruction":["instruction-grasps", "instruction-grasp-placement", "instruction-tasks", "grasp-bimanual", "grasp-left-low", "grasp-right-rim", "grasp-right-side"],
-  "demos/in-context":["comic-execution", "comic-reference", "dog-execution", "dog-reference", "fox-execution", "fox-reference", "pickup-execution", "pickup-reference", "pour-execution", "pour-reference"],
+  "demos/instruction":["instruction-grasps", "instruction-grasps-preview", "instruction-grasp-placement", "instruction-grasp-placement-preview", "instruction-tasks", "grasp-bimanual", "grasp-left-low", "grasp-right-rim", "grasp-right-side"],
+  "demos/in-context":["comic-execution", "comic-reference", "dog-execution", "dog-reference", "fox-execution", "fox-reference", "pickup-execution", "pickup-reference", "pour-execution", "pour-reference", "rotate-execution", "rotate-reference"],
   "results/real-robot":["cover-cube", "cube-to-cup", "cup-to-basket", "general-pnp", "route-around", "route-over", "track-above", "track-front", "transfer"],
   "results/video-priors":["backbone_transfer", "plan-blurry", "plan-correct", "plan-wrong"],
   "learning/reward":["rl-execution", "rl-execution-multiview", "rl-plan"],
